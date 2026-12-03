@@ -65,7 +65,7 @@
 
 ---
 
-### Görev 1: Depo düzeni
+### Task 1: (Görev 1) Depo düzeni
 
 **Dosyalar:**
 - Taşı (`git mv`):
@@ -87,7 +87,7 @@
 - [ ] **Adım 3:** Doğrula: `grep -rn "yapiskan-not/\|aliskanlik-takibi/" README* install.sh */README.md` hiçbir şey döndürmemeli.
 - [ ] **Adım 4:** Commit: `Depo düzeni: sticky-notes ve habit-tracker klasörleri`.
 
-### Görev 2: Sticky Notes, proje iskeleti ve dosya işlemleri
+### Task 2: (Görev 2) Sticky Notes, proje iskeleti ve dosya işlemleri
 
 **Dosyalar:**
 - Oluştur:
@@ -143,7 +143,7 @@
 - [ ] **Adım 5:** Çalıştır: `.venv/bin/pytest -q`. Beklenen: hepsi PASS.
 - [ ] **Adım 6:** Commit: `Sticky Notes: proje iskeleti ve dosya işlemleri`.
 
-### Görev 3: Sticky Notes, durum dosyası ve ekran sınırları
+### Task 3: (Görev 3) Sticky Notes, durum dosyası ve ekran sınırları
 
 **Dosyalar:**
 - Oluştur: `sticky-notes/app/src/sticky_notes/state.py`, `src/sticky_notes/geometry.py`
@@ -185,7 +185,7 @@
 - [ ] **Adım 4:** Çalıştır: aynı komut. Beklenen: PASS.
 - [ ] **Adım 5:** Commit: `Sticky Notes: durum dosyası ve ekran sınırları`.
 
-### Görev 4: Sticky Notes, not ↔ dosya eşitlemesi
+### Task 4: (Görev 4) Sticky Notes, not ↔ dosya eşitlemesi
 
 **Dosyalar:**
 - Oluştur: `sticky-notes/app/src/sticky_notes/note.py`
@@ -234,7 +234,7 @@
 - [ ] **Adım 4:** Çalıştır: aynı komut. Beklenen: PASS.
 - [ ] **Adım 5:** Commit: `Sticky Notes: not ve dosya eşitlemesi`.
 
-### Görev 5: Sticky Notes, not yöneticisi
+### Task 5: (Görev 5) Sticky Notes, not yöneticisi
 
 **Dosyalar:**
 - Oluştur: `sticky-notes/app/src/sticky_notes/controller.py`
@@ -267,7 +267,7 @@
 - [ ] **Adım 4:** Çalıştır: `.venv/bin/pytest -q`. Beklenen: hepsi PASS.
 - [ ] **Adım 5:** Commit: `Sticky Notes: not yöneticisi`.
 
-### Görev 6: Sticky Notes, arayüz, tek kopya ve giriş noktası
+### Task 6: (Görev 6) Sticky Notes, arayüz, tek kopya ve giriş noktası
 
 **Dosyalar:**
 - Oluştur:
@@ -345,7 +345,7 @@
   Kullanıcının gerçek notlarına dokunulmaz.
 - [ ] **Adım 6:** Commit: `Sticky Notes: QML arayüz, tek kopya, tepsi`.
 
-### Görev 7: Sticky Notes, masaüstüne sabitleme ve oturumda başlatma
+### Task 7: (Görev 7) Sticky Notes, masaüstüne sabitleme ve oturumda başlatma
 
 **Dosyalar:**
 - Oluştur:
@@ -400,7 +400,7 @@
   Beklenen: `SKIP_TASKBAR`, `SKIP_PAGER` ve `STICKY` görünür.
 - [ ] **Adım 6:** Commit: `Sticky Notes: masaüstüne sabitleme ve oturumda başlatma`.
 
-### Görev 8: Sticky Notes, GNOME eklentisi
+### Task 8: (Görev 8) Sticky Notes, GNOME eklentisi
 
 **Dosyalar:**
 - Oluştur:
@@ -438,7 +438,7 @@
 - [ ] **Adım 3:** Çalıştır: `check.sh`. Beklenen: PASS.
 - [ ] **Adım 4:** Commit: `Sticky Notes: GNOME yardımcı eklentisi`.
 
-### Görev 9: Sticky Notes, paketleme
+### Task 9: (Görev 9) Sticky Notes, paketleme
 
 **Dosyalar:**
 - Oluştur:
@@ -472,7 +472,7 @@
   Sonra ekran görüntüsü al. Beklenen: not görünür; `$SCRATCH/c2/karadag-sticky-notes/launch.json` içinde `argv` AppImage yolunu taşır.
 - [ ] **Adım 3:** Commit: `Sticky Notes: PyInstaller, Inno Setup ve AppImage paketleme`.
 
-### Görev 10: Sticky Notes, CI, masaüstü testleri ve sürüm iş akışı
+### Task 10: (Görev 10) Sticky Notes, CI, masaüstü testleri ve sürüm iş akışı
 
 **Dosyalar:**
 - Oluştur:
@@ -519,7 +519,7 @@
 
   Beklenen: `test`, `build-windows`, `build-linux` ve `gnome-test` yeşil. Kırmızı olanlar düzeltilir. Ekran görüntüsü artifact'larına bakılır; Windows görüntüsünde Win+D sonrası not görünür olmalı.
 
-### Görev 11: Habit Tracker, iskelet ve alışkanlık dosyaları
+### Task 11: (Görev 11) Habit Tracker, iskelet ve alışkanlık dosyaları
 
 **Dosyalar:**
 - Kopyala ve kimlikleri değiştir: Görev 2, 3, 6 ve 7'deki şu modüller `habit-tracker/app/src/habit_tracker/` altına:
@@ -554,7 +554,7 @@
 - [ ] **Adım 4:** Çalıştır: `.venv/bin/pytest -q`. Beklenen: hepsi PASS.
 - [ ] **Adım 5:** Commit: `Habit Tracker: iskelet ve alışkanlık dosyaları`.
 
-### Görev 12: Habit Tracker, tablo modeli ve tarihler
+### Task 12: (Görev 12) Habit Tracker, tablo modeli ve tarihler
 
 **Dosyalar:**
 - Oluştur: `src/habit_tracker/state.py`, `src/habit_tracker/dates.py`, `src/habit_tracker/board.py`
@@ -597,7 +597,7 @@
 - [ ] **Adım 4:** Çalıştır: `.venv/bin/pytest -q`. Beklenen: PASS.
 - [ ] **Adım 5:** Commit: `Habit Tracker: tablo modeli ve tarihler`.
 
-### Görev 13: Habit Tracker, arayüz ve giriş noktası
+### Task 13: (Görev 13) Habit Tracker, arayüz ve giriş noktası
 
 **Dosyalar:**
 - Oluştur:
@@ -629,7 +629,7 @@
   - tablo widget'takiyle aynı görünür.
 - [ ] **Adım 6:** Commit: `Habit Tracker: QML arayüz`.
 
-### Görev 14: Habit Tracker, eklenti, paketleme ve CI
+### Task 14: (Görev 14) Habit Tracker, eklenti, paketleme ve CI
 
 **Dosyalar:**
 - Kopyala ve kimlikleri değiştir:
@@ -644,7 +644,7 @@
 - [ ] **Adım 3:** Commit: `Habit Tracker: GNOME eklentisi, paketleme ve CI`.
 - [ ] **Adım 4:** Gönder ve CI'ı izle: `git push` ve `gh run watch`. Beklenen: dört iş yeşil, ekran görüntüleri doğru.
 
-### Görev 15: README'ler ve sürümler
+### Task 15: (Görev 15) README'ler ve sürümler
 
 **Dosyalar:**
 - Değiştir: `README.md`, `README.tr.md`, `sticky-notes/README.md`, `habit-tracker/README.md`
