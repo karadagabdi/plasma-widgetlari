@@ -47,6 +47,58 @@ PlasmoidItem {
         if (kap) kap.editModeCondition = 1; // ItemContainer.Manual
     })
 
+    // ---- Anlık taşıma ----
+    // Masaüstü kabı x/y değişimlerini kısa bir animasyonla (Behavior) uygular; her fare
+    // hareketinde animasyon baştan başladığı için not imlecin gerisinde kalır. Bu animasyona
+    // QML'den ulaşılamadığından, kaba bir Translate ekleyip farkı her karede telafi ediyoruz:
+    // görünen konum = kap.x (animasyonlu) + kayma.x = hedefX  → her zaman tam imlecin altında.
+    Translate { id: kayma }
+    property real hedefX: 0
+    property real hedefY: 0
+    property bool telafi: false
+    Connections {
+        target: root.kap
+        enabled: root.telafi
+        function onXChanged() { kayma.x = root.hedefX - root.kap.x; }
+        function onYChanged() { kayma.y = root.hedefY - root.kap.y; }
+    }
+    function tasimaBasla() {
+        var k = kap;
+        bitirAnim.stop();
+        bitirZaman.stop();
+        var t = [];
+        for (var i = 0; i < k.transform.length; i++) if (k.transform[i] !== kayma) t.push(k.transform[i]);
+        t.push(kayma);
+        k.transform = t;
+        hedefX = k.x + kayma.x;
+        hedefY = k.y + kayma.y;
+        telafi = true;
+        k.layout.releaseSpace(k);
+    }
+    function tasi(x, y) {
+        var k = kap;
+        hedefX = Math.max(0, Math.min(k.parent.width - k.width, x));
+        hedefY = Math.max(0, Math.min(k.parent.height - k.height, y));
+        k.x = hedefX;
+        k.y = hedefY;
+        kayma.x = hedefX - k.x;
+        kayma.y = hedefY - k.y;
+    }
+    function tasimaBitir() {
+        kap.layout.positionItem(kap);   // ızgaraya oturt ve konumu kaydet
+        bitirZaman.restart();            // kabın animasyonu bitene kadar telafiye devam et
+    }
+    Timer {
+        id: bitirZaman
+        interval: Kirigami.Units.longDuration + 50
+        onTriggered: { root.telafi = false; bitirAnim.start(); }
+    }
+    ParallelAnimation {
+        id: bitirAnim   // ızgaraya oturtma farkını yumuşakça kapat
+        NumberAnimation { target: kayma; property: "x"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutQuad }
+        NumberAnimation { target: kayma; property: "y"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.OutQuad }
+    }
+
     function cogalt(bos) {
         var c = Plasmoid.containment;
         var g = kap ? Qt.rect(kap.x + 32, kap.y + 32, kap.width, kap.height) : Qt.rect(-1, -1, 0, 0);
@@ -122,19 +174,17 @@ PlasmoidItem {
                     property point bas
                     property point kapBas
                     onPressed: (fare) => {
-                        var k = root.kap;
-                        bas = mapToItem(k.parent, fare.x, fare.y);
-                        kapBas = Qt.point(k.x, k.y);
-                        k.layout.releaseSpace(k);
+                        root.tasimaBasla();
+                        bas = mapToItem(root.kap.parent, fare.x, fare.y);
+                        kapBas = Qt.point(root.hedefX, root.hedefY);
                     }
                     onPositionChanged: (fare) => {
                         if (!pressed) return;
-                        var k = root.kap, p = mapToItem(k.parent, fare.x, fare.y);
-                        k.x = Math.max(0, Math.min(k.parent.width - k.width, kapBas.x + p.x - bas.x));
-                        k.y = Math.max(0, Math.min(k.parent.height - k.height, kapBas.y + p.y - bas.y));
+                        var p = mapToItem(root.kap.parent, fare.x, fare.y);
+                        root.tasi(kapBas.x + p.x - bas.x, kapBas.y + p.y - bas.y);
                     }
-                    onReleased: { root.kap.layout.positionItem(root.kap); }
-                    onCanceled: released(null)
+                    onReleased: root.tasimaBitir()
+                    onCanceled: root.tasimaBitir()
                 }
 
                 Row {
