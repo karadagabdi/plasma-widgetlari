@@ -1,5 +1,5 @@
-# Yapışkan Not
+# Sticky Note · Yapışkan Not
 
-Düzenleme kipine girmeden taşınabilen, boyutlandırılabilen ve çoğaltılabilen Plasma 6 yapışkan notu.
+**EN** — A KDE Plasma 6 sticky note you can move, resize and duplicate instantly, without entering edit mode. See the [main README](../README.md#sticky-note).
 
-Ayrıntılar için [ana README](../README.md).
+**TR** — Düzenleme kipine girmeden anında taşınabilen, boyutlandırılabilen ve çoğaltılabilen Plasma 6 yapışkan notu. Ayrıntılar [ana README](../README.tr.md#yapışkan-not) içinde.

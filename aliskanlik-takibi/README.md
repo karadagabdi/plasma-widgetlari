@@ -1,5 +1,5 @@
-# Alışkanlık Takibi
+# Habit Tracker · Alışkanlık Takibi
 
-Obsidian Habit Tracker 21 alışkanlıklarını Plasma 6 masaüstünde gösteren widget.
+**EN** — Tick off daily habits on your KDE Plasma 6 desktop. Works on its own; can optionally sync with an Obsidian Habit Tracker 21 folder. See the [main README](../README.md#habit-tracker).
 
-Ayrıntılar için [ana README](../README.md).
+**TR** — Günlük alışkanlıklarını Plasma 6 masaüstünde tıklayarak takip et. Tek başına çalışır; istersen Obsidian Habit Tracker 21 klasörüyle eşitlenir. Ayrıntılar [ana README](../README.tr.md#alışkanlık-takibi) içinde.

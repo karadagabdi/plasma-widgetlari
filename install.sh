@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Widget'ları kurar ya da günceller (KDE Plasma 6).
-# Kullanım: ./install.sh            -> hepsini kur
-#           ./install.sh yapiskan-not
+# Widget'ları kurar ya da günceller / Installs or updates the widgets (KDE Plasma 6).
+# Kullanım / Usage: ./install.sh                 -> hepsi / all
+#                   ./install.sh yapiskan-not    -> yalnızca biri / only one
 set -euo pipefail
 cd "$(dirname "$0")"
 paketler=("${@:-aliskanlik-takibi yapiskan-not}")
@@ -14,6 +14,6 @@ for p in ${paketler[@]}; do
     fi
 done
 echo
-echo "Kuruldu. Masaüstüne sağ tık → 'Widget Ekle…' menüsünden ekleyebilirsin."
-echo "Güncellemeden sonra değişiklikleri görmek için Plasma'yı yeniden başlat:"
+echo "Kuruldu / Installed. Masaüstüne sağ tık → Widget Ekle… / Right-click the desktop → Add Widgets…"
+echo "Güncellemeden sonra Plasma'yı yeniden başlat / After an update, restart Plasma:"
 echo "  qdbus org.kde.plasmashell /MainApplication quit && kstart plasmashell"

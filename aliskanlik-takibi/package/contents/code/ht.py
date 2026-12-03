@@ -1,12 +1,32 @@
 #!/usr/bin/env python3
-"""Habit Tracker 21 notları için yardımcı.
-  ht.py list   <klasör>
-  ht.py toggle <dosya> <YYYY-MM-DD>
-  ht.py add    <klasör> <başlık>
-  ht.py rename <dosya> <başlık>
-  ht.py delete <dosya>            (Obsidian'ın .trash klasörüne taşır)
+"""Habit file helper for the Habit Tracker plasmoid.
+
+Each habit is a Markdown note whose front matter holds a title and a list of
+done dates. This is the same format the Obsidian "Habit Tracker 21" plugin
+uses, so a folder can be shared with Obsidian, but Obsidian is not required.
+
+  ht.py list   <folder>
+  ht.py toggle <file> <YYYY-MM-DD>
+  ht.py add    <folder> <title>
+  ht.py rename <file> <title>
+  ht.py delete <file>
+
+An empty <folder> means the built-in default folder
+($XDG_DATA_HOME/plasma-habit-tracker), which is created when needed.
+Deleted notes go to the Obsidian vault's .trash folder when the file is inside
+a vault, otherwise to the desktop trash.
 """
-import json, os, re, sys, tempfile, time
+import json, os, re, shutil, subprocess, sys, tempfile, time
+from urllib.parse import quote
+
+DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+DEFAULT_DIR = os.path.join(DATA_HOME, "plasma-habit-tracker")
+
+def folder_of(arg):
+    if arg:
+        return arg
+    os.makedirs(DEFAULT_DIR, exist_ok=True)
+    return DEFAULT_DIR
 
 def split_fm(text):
     m = re.match(r"^---\r?\n(.*?)\r?\n---[ \t]*(\r?\n|$)", text, re.S)
@@ -21,7 +41,7 @@ def unq(s):
     return s
 
 def yaml_str(s):
-    return s if re.fullmatch(r"[\wÇĞİÖŞÜçğıöşü][\wÇĞİÖŞÜçğıöşü .()-]*", s) else json.dumps(s, ensure_ascii=False)
+    return s if re.fullmatch(r"\w[\w .()-]*", s) else json.dumps(s, ensure_ascii=False)
 
 def is_item(ln):
     return re.match(r"^\s*-\s", ln) is not None
@@ -67,9 +87,10 @@ def drop_key(lines, key):
     return keep
 
 def safe_name(t):
-    return re.sub(r'[\\/:*?"<>|#^\[\]]', "", t).strip() or "Alışkanlık"
+    return re.sub(r'[\\/:*?"<>|#^\[\]]', "", t).strip() or "Habit"
 
 def cmd_list(folder):
+    folder = folder_of(folder)
     out = []
     for name in sorted(os.listdir(folder)):
         p = os.path.join(folder, name)
@@ -86,37 +107,58 @@ def cmd_toggle(path, date):
     write(path, lines, body)
 
 def cmd_add(folder, title):
-    title = title.strip()
+    folder, title = folder_of(folder), title.strip()
     nums = [int(m.group(1)) for n in os.listdir(folder) if (m := re.match(r"^(\d+)\s", n))]
-    n = max(nums, default=0) + 1
-    path = os.path.join(folder, f"{n:02d} {safe_name(title)}.md")
+    path = os.path.join(folder, f"{max(nums, default=0) + 1:02d} {safe_name(title)}.md")
     if os.path.exists(path):
-        sys.exit("zaten var: " + path)
+        sys.exit("already exists: " + path)
     with open(path, "w", encoding="utf-8") as f:
         f.write(f"---\ntitle: {yaml_str(title)}\nentries: []\n---\n")
 
 def cmd_rename(path, title):
     title = title.strip()
     lines, body = read(path)
-    lines = [f"title: {yaml_str(title)}"] + drop_key(lines, "title")
-    write(path, lines, body)
+    write(path, [f"title: {yaml_str(title)}"] + drop_key(lines, "title"), body)
     m = re.match(r"^(\d+)\s", os.path.basename(path))
     new = os.path.join(os.path.dirname(path), (m.group(1) + " " if m else "") + safe_name(title) + ".md")
     if new != path and not os.path.exists(new):
         os.rename(path, new)
 
-def cmd_delete(path):
+def obsidian_vault(path):
     d = os.path.dirname(os.path.abspath(path))
-    while d != "/" and not os.path.isdir(os.path.join(d, ".obsidian")):
+    while d != os.path.dirname(d):
+        if os.path.isdir(os.path.join(d, ".obsidian")):
+            return d
         d = os.path.dirname(d)
-    if d == "/":
-        sys.exit("Obsidian kasası bulunamadı")
-    trash = os.path.join(d, ".trash")
-    os.makedirs(trash, exist_ok=True)
-    dest = os.path.join(trash, os.path.basename(path))
-    if os.path.exists(dest):
-        dest = dest[:-3] + time.strftime(" %Y%m%d-%H%M%S") + ".md"
-    os.rename(path, dest)
+    return None
+
+def unique(path):
+    if not os.path.exists(path):
+        return path
+    base, ext = os.path.splitext(path)
+    return f"{base} {time.strftime('%Y%m%d-%H%M%S')}{ext}"
+
+def desktop_trash(path):
+    if shutil.which("gio") and subprocess.run(["gio", "trash", path]).returncode == 0:
+        return
+    # freedesktop.org Trash spec fallback
+    trash = os.path.join(DATA_HOME, "Trash")
+    os.makedirs(os.path.join(trash, "files"), exist_ok=True)
+    os.makedirs(os.path.join(trash, "info"), exist_ok=True)
+    dest = unique(os.path.join(trash, "files", os.path.basename(path)))
+    name = os.path.basename(dest)
+    with open(os.path.join(trash, "info", name + ".trashinfo"), "w", encoding="utf-8") as f:
+        f.write("[Trash Info]\nPath=%s\nDeletionDate=%s\n"
+                % (quote(os.path.abspath(path)), time.strftime("%Y-%m-%dT%H:%M:%S")))
+    shutil.move(path, dest)
+
+def cmd_delete(path):
+    vault = obsidian_vault(path)
+    if vault:
+        os.makedirs(os.path.join(vault, ".trash"), exist_ok=True)
+        os.rename(path, unique(os.path.join(vault, ".trash", os.path.basename(path))))
+    else:
+        desktop_trash(path)
 
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]

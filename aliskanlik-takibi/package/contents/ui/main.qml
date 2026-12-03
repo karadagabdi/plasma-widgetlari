@@ -1,3 +1,8 @@
+/*
+ * Alışkanlık Takibi / Habit Tracker — Plasma 6 widget
+ * Alışkanlıklar bir klasördeki Markdown notlarıdır (Obsidian Habit Tracker 21 biçimi).
+ * Habits are Markdown notes in a folder (Obsidian Habit Tracker 21 format).
+ */
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -5,12 +10,13 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PC3
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.kirigami as Kirigami
+import "ceviri.js" as C
 
 PlasmoidItem {
     id: root
     preferredRepresentation: fullRepresentation
 
-    // Ayarlar Plasmoid.configuration içinde saklanır (contents/config/main.xml)
+    // Ayarlar (contents/config/main.xml). Boş klasör = widget'ın kendi klasörü.
     readonly property string habitDir: Plasmoid.configuration.habitDir
     readonly property color renk: Plasmoid.configuration.color
     readonly property int gunSayisi: Plasmoid.configuration.dayCount
@@ -19,8 +25,9 @@ PlasmoidItem {
     property var habits: []
     property var done: ({})
     property int pending: 0
-    property bool klasorHata: false
     property int sayac: 0
+    property bool yuklendi: false
+    property bool klasorHata: false
     property string bugun: iso(new Date())
 
     // düzenleme durumu
@@ -30,37 +37,31 @@ PlasmoidItem {
     onDuzenleChanged: { silinecek = ""; adlandirilan = ""; }
 
     readonly property string script: decodeURIComponent(Qt.resolvedUrl("../code/ht.py").toString().replace("file://", ""))
-    readonly property var gunAdlari: ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
-    readonly property var aylar: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
     readonly property var tarihler: {
         var a = [];
         for (var i = 0; i < gunSayisi; i++)
             a.push(new Date(baslangic.getFullYear(), baslangic.getMonth(), baslangic.getDate() + i));
         return a;
     }
-    readonly property string baslik: {
-        var a = tarihler[0], b = tarihler[tarihler.length - 1];
-        if (gunSayisi === 1) return a.getDate() + " " + aylar[a.getMonth()];
-        if (a.getMonth() === b.getMonth()) return a.getDate() + "–" + b.getDate() + " " + aylar[a.getMonth()];
-        return a.getDate() + " " + aylar[a.getMonth()] + " – " + b.getDate() + " " + aylar[b.getMonth()];
-    }
+    readonly property string baslik: C.aralik(tarihler[0], tarihler[tarihler.length - 1])
 
     function iso(d) {
         function p(n) { return n < 10 ? "0" + n : "" + n; }
         return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
     }
+    function haftaBasi() {
+        var t = new Date(), g = (t.getDay() + 6) % 7;   // Pazartesi / Monday
+        return new Date(t.getFullYear(), t.getMonth(), t.getDate() - g);
+    }
     function tarihCoz(s) {
         var p = String(s).split("-");
         var d = new Date(+p[0], +p[1] - 1, +p[2]);
-        return isNaN(d.getTime()) ? new Date() : d;
+        return (p.length === 3 && !isNaN(d.getTime())) ? d : haftaBasi();
     }
     function kaydir(gun) {
         Plasmoid.configuration.startDate = iso(new Date(baslangic.getFullYear(), baslangic.getMonth(), baslangic.getDate() + gun));
     }
-    function buHafta() {
-        var t = new Date(), g = (t.getDay() + 6) % 7;   // Pazartesi başlangıç
-        Plasmoid.configuration.startDate = iso(new Date(t.getFullYear(), t.getMonth(), t.getDate() - g));
-    }
+    function buHafta() { Plasmoid.configuration.startDate = iso(haftaBasi()); }
     function sutun(n) { Plasmoid.configuration.dayCount = Math.max(1, Math.min(31, gunSayisi + n)); }
 
     function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
@@ -69,7 +70,7 @@ PlasmoidItem {
         sayac++;
         exec.connectSource("python3 " + q(script) + " " + args.map(q).join(" ") + " # " + sayac);
     }
-    function yenile() { if (pending === 0 && habitDir !== "") exec.connectSource("python3 " + q(script) + " list " + q(habitDir)); }
+    function yenile() { if (pending === 0) exec.connectSource("python3 " + q(script) + " list " + q(habitDir)); }
     function degistir(file, date) {
         var k = file + "|" + date, d = Object.assign({}, done);
         if (d[k]) delete d[k]; else d[k] = true;
@@ -90,7 +91,7 @@ PlasmoidItem {
         onNewData: (src, data) => {
             disconnectSource(src);
             if (src.indexOf(" list ") < 0) {
-                if (data["exit code"] !== 0) console.warn("aliskanlik:", src, data["stderr"]);
+                if (data["exit code"] !== 0) console.warn("habit-tracker:", src, data["stderr"]);
                 root.pending = Math.max(0, root.pending - 1);
                 root.yenile();
                 return;
@@ -103,7 +104,8 @@ PlasmoidItem {
                 list.forEach(h => h.entries.forEach(e => d[h.file + "|" + e] = true));
                 root.habits = list;
                 root.done = d;
-            } catch (e) { console.warn("aliskanlik:", e, data["stderr"]); }
+                root.yuklendi = true;
+            } catch (e) { console.warn("habit-tracker:", e, data["stderr"]); }
         }
     }
 
@@ -113,7 +115,7 @@ PlasmoidItem {
     }
     Connections {
         target: Plasmoid.configuration
-        function onHabitDirChanged() { root.yenile(); }
+        function onHabitDirChanged() { root.habits = []; root.done = {}; root.yuklendi = false; root.yenile(); }
     }
 
     fullRepresentation: Item {
@@ -131,13 +133,13 @@ PlasmoidItem {
         readonly property real ekH: root.duzenle ? 44 : 0          // alttaki "yeni alışkanlık" satırı
         readonly property real hucre: Math.max(16, Math.min(
             (width - isimW - ekW - 8) / root.gunSayisi,
-            (height - ust.height - ekH - 16) / (root.habits.length + 1)))
+            (height - ust.height - ekH - 16) / (Math.max(1, root.habits.length) + 1)))
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 4
             spacing: 6
-            visible: root.habitDir !== "" && !root.klasorHata
+            visible: !root.klasorHata
 
             // ---- Başlık satırı ----
             RowLayout {
@@ -154,17 +156,17 @@ PlasmoidItem {
                 PC3.ToolButton {
                     visible: root.duzenle; icon.name: "go-previous"
                     onClicked: root.kaydir(-root.gunSayisi)
-                    PC3.ToolTip.text: "Önceki dönem"; PC3.ToolTip.visible: hovered
+                    PC3.ToolTip.text: C.t("prevPeriod"); PC3.ToolTip.visible: hovered
                 }
                 PC3.ToolButton {
                     visible: root.duzenle; icon.name: "go-jump-today"
                     onClicked: root.buHafta()
-                    PC3.ToolTip.text: "Bu hafta"; PC3.ToolTip.visible: hovered
+                    PC3.ToolTip.text: C.t("thisWeek"); PC3.ToolTip.visible: hovered
                 }
                 PC3.ToolButton {
                     visible: root.duzenle; icon.name: "go-next"
                     onClicked: root.kaydir(root.gunSayisi)
-                    PC3.ToolTip.text: "Sonraki dönem"; PC3.ToolTip.visible: hovered
+                    PC3.ToolTip.text: C.t("nextPeriod"); PC3.ToolTip.visible: hovered
                 }
                 PC3.ToolButton {
                     icon.name: root.duzenle ? "dialog-ok-apply" : "document-edit"
@@ -172,7 +174,7 @@ PlasmoidItem {
                     checked: root.duzenle
                     opacity: root.duzenle || hovered ? 1 : 0.45
                     onToggled: root.duzenle = checked
-                    PC3.ToolTip.text: root.duzenle ? "Düzenlemeyi bitir" : "Düzenle"; PC3.ToolTip.visible: hovered
+                    PC3.ToolTip.text: root.duzenle ? C.t("doneEditing") : C.t("edit"); PC3.ToolTip.visible: hovered
                 }
             }
 
@@ -189,7 +191,7 @@ PlasmoidItem {
                             readonly property bool bugunMu: root.iso(modelData) === root.bugun
                             PC3.Label {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: root.gunAdlari[modelData.getDay()]
+                                text: C.gunKisa(modelData)
                                 font.pixelSize: Math.max(9, hucre * 0.26)
                                 opacity: parent.bugunMu ? 1 : 0.7
                                 color: parent.bugunMu ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
@@ -211,13 +213,13 @@ PlasmoidItem {
                             width: 32; height: Math.min(32, hucre); anchors.verticalCenter: parent.verticalCenter
                             icon.name: "list-remove"; enabled: root.gunSayisi > 1
                             onClicked: root.sutun(-1)
-                            PC3.ToolTip.text: "Son günü (sütunu) çıkar"; PC3.ToolTip.visible: hovered
+                            PC3.ToolTip.text: C.t("removeDay"); PC3.ToolTip.visible: hovered
                         }
                         PC3.ToolButton {
                             width: 32; height: Math.min(32, hucre); anchors.verticalCenter: parent.verticalCenter
                             icon.name: "list-add"; enabled: root.gunSayisi < 31
                             onClicked: root.sutun(1)
-                            PC3.ToolTip.text: "Gün (sütun) ekle"; PC3.ToolTip.visible: hovered
+                            PC3.ToolTip.text: C.t("addDay"); PC3.ToolTip.visible: hovered
                         }
                     }
                 }
@@ -288,7 +290,7 @@ PlasmoidItem {
                                 }
                             }
                         }
-                        // satır sil (iki tık: önce "Sil?" sorar)
+                        // satır sil (iki tık: önce onay sorar)
                         Item {
                             visible: root.duzenle
                             width: ekW; height: hucre
@@ -297,11 +299,11 @@ PlasmoidItem {
                                 height: Math.min(32, hucre)
                                 readonly property bool soruyor: root.silinecek === h.file
                                 icon.name: soruyor ? "" : "edit-delete"
-                                text: soruyor ? "Sil?" : ""
+                                text: soruyor ? C.t("sure") : ""
                                 display: soruyor ? QQC2.AbstractButton.TextOnly : QQC2.AbstractButton.IconOnly
                                 palette.buttonText: soruyor ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
                                 onClicked: root.sil(h.file)
-                                PC3.ToolTip.text: soruyor ? "Onaylamak için tekrar tıkla (Obsidian çöpüne taşınır)" : "Alışkanlığı sil"
+                                PC3.ToolTip.text: soruyor ? C.t("confirmDel") : C.t("deleteHabit")
                                 PC3.ToolTip.visible: hovered
                             }
                         }
@@ -316,13 +318,13 @@ PlasmoidItem {
                     PC3.TextField {
                         id: yeniAd
                         Layout.fillWidth: true
-                        placeholderText: "Yeni alışkanlık adı…"
+                        placeholderText: C.t("newHabit")
                         onAccepted: { root.ekle(text); text = ""; }
                         Keys.onEscapePressed: text = ""
                     }
                     PC3.ToolButton {
                         icon.name: "list-add"
-                        text: "Satır ekle"
+                        text: C.t("addRow")
                         enabled: yeniAd.text.trim().length > 0
                         onClicked: { root.ekle(yeniAd.text); yeniAd.text = ""; }
                     }
@@ -331,17 +333,28 @@ PlasmoidItem {
             Item { Layout.fillHeight: true }
         }
 
-        // Klasör seçilmemiş ya da okunamıyorsa
+        // Henüz alışkanlık yok
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: Kirigami.Units.gridUnit
+            width: parent.width - Kirigami.Units.gridUnit * 2
+            visible: root.yuklendi && !root.klasorHata && root.habits.length === 0 && !root.duzenle
+            icon.name: "view-calendar-tasks"
+            text: C.t("noHabits")
+            explanation: C.t("noHabitsHelp")
+        }
+
+        // Klasör okunamıyorsa
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 2
-            visible: root.habitDir === "" || root.klasorHata
+            visible: root.klasorHata
             icon.name: "folder-open"
-            text: root.habitDir === "" ? "Alışkanlık klasörü seçilmedi" : "Klasör okunamadı"
-            explanation: "Obsidian'daki Habit Tracker 21 alışkanlık klasörünü seç."
+            text: C.t("cantRead")
+            explanation: C.t("cantReadHelp")
             helpfulAction: QQC2.Action {
                 icon.name: "configure"
-                text: "Yapılandır…"
+                text: C.t("configure")
                 onTriggered: Plasmoid.internalAction("configure").trigger()
             }
         }

@@ -1,8 +1,9 @@
 /*
- * Yapışkan Not — Plasma 6 masaüstü widget'ı
+ * Yapışkan Not / Sticky Note — Plasma 6 masaüstü widget'ı / desktop widget
  * Üst çubuktan sürükle: taşı · Sağ alt köşeden sürükle: boyutlandır
- * Düğmeler: renk · çoğalt · yeni not · sil
- * Ctrl + fare tekerleği: yazı boyutu
+ * Drag the top bar: move · Drag the bottom-right corner: resize
+ * Düğmeler / Buttons: renk/color · çoğalt/duplicate · yeni/new · sil/delete
+ * Ctrl + fare tekerleği / mouse wheel: yazı boyutu / font size
  */
 import QtQuick
 import QtQuick.Layouts
@@ -12,6 +13,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
+import "ceviri.js" as C
 
 PlasmoidItem {
     id: root
@@ -19,13 +21,13 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
     readonly property var renkler: ({
-        yellow: { bg: "#fff3a8", bar: "#f7e06e", ad: "Sarı" },
-        pink:   { bg: "#ffd1dc", bar: "#f8aabd", ad: "Pembe" },
-        green:  { bg: "#d4f5c9", bar: "#ade59a", ad: "Yeşil" },
-        blue:   { bg: "#cde8ff", bar: "#9fcff7", ad: "Mavi" },
-        purple: { bg: "#e6d6ff", bar: "#cbb0fa", ad: "Mor" },
-        orange: { bg: "#ffe0bf", bar: "#fbc48c", ad: "Turuncu" },
-        white:  { bg: "#fafafa", bar: "#e3e3e3", ad: "Beyaz" }
+        yellow: { bg: "#fff3a8", bar: "#f7e06e" },
+        pink:   { bg: "#ffd1dc", bar: "#f8aabd" },
+        green:  { bg: "#d4f5c9", bar: "#ade59a" },
+        blue:   { bg: "#cde8ff", bar: "#9fcff7" },
+        purple: { bg: "#e6d6ff", bar: "#cbb0fa" },
+        orange: { bg: "#ffe0bf", bar: "#fbc48c" },
+        white:  { bg: "#fafafa", bar: "#e3e3e3" }
     })
     readonly property var renk: renkler[Plasmoid.configuration.color] || renkler.yellow
 
@@ -210,12 +212,12 @@ PlasmoidItem {
                     }
                     Item { width: 4; height: 1; visible: govde.paletAcik }
 
-                    Dugme { ikon: "color-management"; ipucu: "Renk"; onTiklandi: govde.paletAcik = !govde.paletAcik }
-                    Dugme { ikon: "edit-copy"; ipucu: "Notu çoğalt"; onTiklandi: root.cogalt(false); visible: !govde.paletAcik }
-                    Dugme { ikon: "list-add"; ipucu: "Yeni boş not"; onTiklandi: root.cogalt(true); visible: !govde.paletAcik }
+                    Dugme { ikon: "color-management"; ipucu: C.t("color"); onTiklandi: govde.paletAcik = !govde.paletAcik }
+                    Dugme { ikon: "edit-copy"; ipucu: C.t("duplicate"); onTiklandi: root.cogalt(false); visible: !govde.paletAcik }
+                    Dugme { ikon: "list-add"; ipucu: C.t("newNote"); onTiklandi: root.cogalt(true); visible: !govde.paletAcik }
                     Dugme {
                         ikon: govde.silSoruyor ? "dialog-ok" : "edit-delete"
-                        ipucu: govde.silSoruyor ? "Silmeyi onayla" : "Notu sil"
+                        ipucu: govde.silSoruyor ? C.t("confirmDel") : C.t("del")
                         kirmizi: govde.silSoruyor
                         visible: !govde.paletAcik
                         onTiklandi: {
@@ -241,7 +243,7 @@ PlasmoidItem {
                     color: govde.yazi
                     selectedTextColor: "#ffffff"
                     selectionColor: "#5a7fd1"
-                    placeholderText: "Not yaz…"
+                    placeholderText: C.t("placeholder")
                     placeholderTextColor: "#80000000"
                     font.pixelSize: Plasmoid.configuration.fontSize
                     background: null

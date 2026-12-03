@@ -1,15 +1,17 @@
 {
     "KPlugin": {
         "Id": "org.karadag.aliskanlik",
-        "Name": "Alışkanlık Takibi",
-        "Description": "Obsidian Habit Tracker 21 alışkanlıklarını masaüstünde gösterir; tıklayarak işaretle, satır/sütun ekle",
+        "Name": "Habit Tracker",
+        "Name[tr]": "Alışkanlık Takibi",
+        "Description": "Track daily habits on your desktop by clicking. Works on its own; can optionally sync with an Obsidian Habit Tracker 21 folder.",
+        "Description[tr]": "Günlük alışkanlıklarını masaüstünde tıklayarak takip et. Tek başına çalışır; istersen Obsidian Habit Tracker 21 klasörüyle eşitlenir.",
         "Icon": "view-calendar-tasks",
         "Authors": [
             {
                 "Name": "karadagabdi"
             }
         ],
-        "Version": "1.1",
+        "Version": "1.2",
         "License": "MIT",
         "Website": "https://github.com/karadagabdi/plasma-widgetlari"
     },

@@ -4,6 +4,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
+import "ceviri.js" as C
 
 KCM.SimpleKCM {
     property alias cfg_habitDir: klasor.text
@@ -13,26 +14,32 @@ KCM.SimpleKCM {
 
     Kirigami.FormLayout {
         RowLayout {
-            Kirigami.FormData.label: "Alışkanlık klasörü:"
+            Kirigami.FormData.label: C.t("folder")
             QQC2.TextField {
                 id: klasor
                 Layout.minimumWidth: Kirigami.Units.gridUnit * 18
-                placeholderText: "/home/kullanici/Obsidian/Alışkanlıklar"
+                placeholderText: "~/.local/share/plasma-habit-tracker"
             }
             QQC2.Button {
                 icon.name: "folder-open"
                 onClicked: klasorSec.open()
             }
+            QQC2.Button {
+                icon.name: "edit-clear"
+                enabled: klasor.text !== ""
+                onClicked: klasor.text = ""
+                QQC2.ToolTip.text: C.t("useDefault"); QQC2.ToolTip.visible: hovered
+            }
         }
         QQC2.Label {
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-            text: "Habit Tracker 21 eklentisinin okuduğu klasör. Her alışkanlık bu klasörde bir .md notudur."
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+            text: C.t("folderHint")
             wrapMode: Text.WordWrap
             opacity: 0.7
         }
 
         RowLayout {
-            Kirigami.FormData.label: "İşaret rengi:"
+            Kirigami.FormData.label: C.t("color")
             QQC2.TextField { id: renk; Layout.preferredWidth: Kirigami.Units.gridUnit * 7 }
             Rectangle {
                 width: Kirigami.Units.gridUnit * 1.5; height: width; radius: 4
@@ -44,7 +51,7 @@ KCM.SimpleKCM {
 
         QQC2.SpinBox {
             id: gun
-            Kirigami.FormData.label: "Gösterilen gün sayısı:"
+            Kirigami.FormData.label: C.t("days")
             from: 1; to: 31
         }
     }

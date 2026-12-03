@@ -1,19 +1,23 @@
-# Plasma Widget'ları
+# Plasma Widgets
 
-KDE Plasma 6 masaüstü için iki widget. İkisi de masaüstüne gömülüdür: "Masaüstünü göster" ile kapanmaz, pencerelerin arkasında masaüstünde kalır.
+**English** · [Türkçe](README.tr.md)
 
-| Widget | Ne yapar |
+Two desktop widgets for KDE Plasma 6. Both live on the desktop itself: they stay in place when you press "Show Desktop", behind your windows, like part of the wallpaper.
+
+| Widget | What it does |
 |---|---|
-| [**Yapışkan Not**](yapiskan-not/) | Düzenleme kipine girmeden taşınabilen, boyutlandırılabilen, çoğaltılabilen not |
-| [**Alışkanlık Takibi**](aliskanlik-takibi/) | Obsidian [Habit Tracker 21](https://github.com/zincplusplus/habit-tracker) alışkanlıklarını masaüstünde gösterir, tıklayarak işaretletir |
+| [**Sticky Note**](yapiskan-not/) | A note you can move, resize and duplicate instantly, without entering Plasma's edit mode |
+| [**Habit Tracker**](aliskanlik-takibi/) | Tick off daily habits on your desktop. Works on its own; can optionally sync with [Obsidian](https://obsidian.md) |
 
-## Gereksinimler
+The widgets follow your system language: Turkish on a Turkish system, English otherwise.
 
-- KDE Plasma 6 (6.3 üzerinde denendi, Wayland)
-- `kpackagetool6` (Plasma ile gelir)
-- Alışkanlık Takibi için: `python3`
+## Requirements
 
-## Kurulum
+- KDE Plasma 6 (tested on 6.3, Wayland)
+- `kpackagetool6` (ships with Plasma)
+- `python3` for the Habit Tracker
+
+## Install
 
 ```bash
 git clone https://github.com/karadagabdi/plasma-widgetlari.git
@@ -21,11 +25,17 @@ cd plasma-widgetlari
 ./install.sh
 ```
 
-Sonra masaüstüne sağ tık → **Widget Ekle…** → "Yapışkan Not" ya da "Alışkanlık Takibi".
+Then right-click the desktop → **Add Widgets…** → "Sticky Note" or "Habit Tracker".
 
-Yalnızca birini kurmak için: `./install.sh yapiskan-not`
+To install only one: `./install.sh yapiskan-not` or `./install.sh aliskanlik-takibi`
 
-Kaldırmak için:
+After updating, restart Plasma to load the new version:
+
+```bash
+qdbus org.kde.plasmashell /MainApplication quit && kstart plasmashell
+```
+
+Uninstall:
 
 ```bash
 kpackagetool6 -t Plasma/Applet -r org.karadag.yapiskan
@@ -34,47 +44,67 @@ kpackagetool6 -t Plasma/Applet -r org.karadag.aliskanlik
 
 ---
 
-## Yapışkan Not
+## Sticky Note
 
-Plasma'nın düzenleme kipine girmeden her şey notun kendi üzerinden yapılır:
+Everything is done on the note itself, no edit mode needed:
 
-| İşlem | Nasıl |
+| Action | How |
 |---|---|
-| Taşı | Üstteki renkli çubuktan tutup sürükle |
-| Boyutlandır | Sağ alt köşedeki tutamaçtan sürükle |
-| Çoğalt | Çubuktaki ⧉ düğmesi (yazı ve renkle birlikte kopyalar) |
-| Yeni boş not | Çubuktaki ＋ düğmesi |
-| Renk | Çubuktaki renk düğmesi → 7 renkten birini seç |
-| Sil | 🗑 düğmesi, ardından 3 saniye içinde ✔ ile onayla |
-| Yazı boyutu | `Ctrl` + fare tekerleği ya da `Ctrl` + `+` / `-` |
+| Move | Drag the colored bar at the top |
+| Resize | Drag the handle in the bottom-right corner |
+| Duplicate | ⧉ button on the bar (copies text and color) |
+| New empty note | ＋ button on the bar |
+| Color | Color button → pick one of 7 colors |
+| Delete | 🗑 button, then confirm with ✔ within 3 seconds |
+| Font size | `Ctrl` + mouse wheel, or `Ctrl` + `+` / `-` |
 
-Düğmeler fare notun üzerindeyken görünür. Notun içeriği Plasma'nın widget ayarlarında saklanır.
+The buttons appear when the mouse is over the note. The text is saved in Plasma's widget settings.
 
-## Alışkanlık Takibi
+## Habit Tracker
 
-Obsidian'daki Habit Tracker 21 eklentisiyle aynı dosyaları kullanır: her alışkanlık, bir klasörde `entries:` listesi olan bir `.md` notudur. Masaüstünde bir hücreye tıklamak o tarihi nota ekler ya da çıkarır; Obsidian'daki tablo da aynı anda güncellenir (ve tersi, 5 sn içinde).
+### Works out of the box
 
-**İlk ayar:** widget'a sağ tık → **Yapılandır…** → alışkanlık klasörünü seç.
+Add the widget and start. No setup, no Obsidian needed:
 
-Sağ üstteki ✏️ ile düzenleme kipine geçince:
+1. Click ✏️ (top right) to enter edit mode.
+2. Type a habit name in the box at the bottom and press Enter.
+3. Click ✔ to leave edit mode, then click a cell to mark a day.
 
-- **Satır ekle:** alttaki kutuya alışkanlık adını yaz → Enter
-- **Yeniden adlandır:** alışkanlık adına tıkla
-- **Satır sil:** 🗑 → "Sil?" → tekrar tıkla (not Obsidian'ın `.trash` klasörüne taşınır)
-- **Sütun ekle/çıkar:** gün başlıklarının sağındaki ＋ / －
-- **Tarihte gez:** ◀ önceki dönem · 📅 bu hafta · ▶ sonraki dönem
+Habits are stored as small text files in `~/.local/share/plasma-habit-tracker/`.
 
-Alışkanlık notu örneği:
+In edit mode you can also:
+
+- **Rename** a habit: click its name
+- **Delete** a habit: 🗑 → "Delete?" → click again (the file goes to the trash)
+- **Add / remove days (columns):** ＋ / － next to the day headers
+- **Move through dates:** ◀ previous period · 📅 this week · ▶ next period
+
+Today's column is highlighted.
+
+### Optional: Obsidian integration
+
+If you use Obsidian with the [Habit Tracker 21](https://github.com/zincplusplus/habit-tracker) plugin, the widget can show the same table:
+
+1. Right-click the widget → **Configure…**
+2. Pick the folder your Habit Tracker 21 code block points to (its `path`).
+
+Marks then sync both ways: a click on the desktop shows up in Obsidian, and a click in Obsidian shows up on the desktop within 5 seconds. Habits deleted from the widget go to the vault's `.trash` folder, as in Obsidian.
+
+To go back to the built-in folder, clear the folder field (the ✕ button next to it).
+
+### File format
+
+Each habit is one Markdown file. The widget and Obsidian both use this format:
 
 ```markdown
 ---
-title: Kitap Okuma
+title: Reading
 entries:
   - 2026-11-01
   - 2026-11-02
 ---
 ```
 
-## Lisans
+## License
 
 [MIT](LICENSE)

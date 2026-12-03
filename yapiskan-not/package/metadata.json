@@ -1,11 +1,17 @@
 {
     "KPlugin": {
         "Id": "org.karadag.yapiskan",
-        "Name": "Yapışkan Not",
-        "Description": "Düzenleme kipine girmeden taşınabilen, boyutlandırılabilen ve çoğaltılabilen yapışkan not",
+        "Name": "Sticky Note",
+        "Name[tr]": "Yapışkan Not",
+        "Description": "A sticky note you can move, resize and duplicate instantly, without entering edit mode",
+        "Description[tr]": "Düzenleme kipine girmeden anında taşınabilen, boyutlandırılabilen ve çoğaltılabilen yapışkan not",
         "Icon": "knotes",
-        "Authors": [{ "Name": "karadagabdi" }],
-        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "karadagabdi"
+            }
+        ],
+        "Version": "1.2",
         "License": "MIT",
         "Website": "https://github.com/karadagabdi/plasma-widgetlari"
     },
