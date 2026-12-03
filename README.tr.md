@@ -58,7 +58,16 @@ Her şey notun kendi üzerinden yapılır, düzenleme kipine gerek yok:
 | Sil | 🗑 düğmesi, ardından 3 saniye içinde ✔ ile onayla |
 | Yazı boyutu | `Ctrl` + fare tekerleği ya da `Ctrl` + `+` / `-` |
 
-Düğmeler fare notun üzerindeyken görünür. Notun yazısı Plasma'nın widget ayarlarında saklanır.
+Düğmeler fare notun üzerindeyken görünür.
+
+### İsteğe bağlı: notları dosya olarak sakla (Obsidian)
+
+Not varsayılan olarak Plasma'nın widget ayarlarında saklanır. Markdown dosyası olarak tutmak istersen nota sağ tıkla → **Yapılandır…** ve bir klasör seç, örneğin Obsidian kasandaki `Notlar` klasörü.
+
+- Not oraya, ilk satırının adını taşıyan bir `.md` dosyası olarak kaydedilir.
+- Eşitleme iki yönlüdür: masaüstünde yazdığın dosyaya kaydedilir, Obsidian'da yaptığın değişiklik 2 saniye içinde nota gelir.
+- Çoğaltılan notlar aynı klasörü kullanır ve her biri kendi dosyasını alır.
+- Notu silince dosyası kasanın `.trash` klasörüne (kasa dışındaysa sistem çöp kutusuna) gider.
 
 ## Alışkanlık Takibi
 
@@ -89,6 +98,12 @@ Obsidian'da [Habit Tracker 21](https://github.com/zincplusplus/habit-tracker) ek
 2. Habit Tracker 21 kod bloğunun gösterdiği klasörü (`path`) seç.
 
 Bundan sonra işaretler iki yönde eşitlenir: masaüstünde tıkladığın gün Obsidian'da da görünür, Obsidian'da tıkladığın gün 5 saniye içinde masaüstüne de gelir. Widget'tan silinen alışkanlıklar, Obsidian'daki gibi kasanın `.trash` klasörüne gider.
+
+Satırlar (alışkanlıklar) dosya olduğu için Obsidian'da kendiliğinden görünür. Sütunlar (tarih aralığı) ise her Obsidian tablosunun içinde yazılıdır. Onların da widget'ı takip etmesi için:
+
+3. Aynı ayar ekranında bir **Obsidian tablosu** seç: Habit Tracker 21 tablonun bulunduğu not (`.md`) ya da canvas (`.canvas`).
+
+Bundan sonra widget'ta gün ekleyip çıkardığında ya da tarihte gezdiğinde o tablonun tarih aralığı da güncellenir. Tablonun hemen üstündeki başlık da yeni aralığı alır (ör. `## 1–30 Kasım`).
 
 Widget'ın kendi klasörüne dönmek için klasör alanını temizle (yanındaki ✕ düğmesi).
 

@@ -9,6 +9,7 @@ import "ceviri.js" as C
 KCM.SimpleKCM {
     property alias cfg_habitDir: klasor.text
     property alias cfg_color: renk.text
+    property alias cfg_obsidianTable: tablo.text
     property alias cfg_dayCount: gun.value
     property string cfg_startDate
 
@@ -39,6 +40,31 @@ KCM.SimpleKCM {
         }
 
         RowLayout {
+            Kirigami.FormData.label: C.t("table")
+            QQC2.TextField {
+                id: tablo
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 18
+                placeholderText: "…/Obsidian/Takvim.canvas"
+            }
+            QQC2.Button {
+                icon.name: "document-open"
+                onClicked: tabloSec.open()
+            }
+            QQC2.Button {
+                icon.name: "edit-clear"
+                enabled: tablo.text !== ""
+                onClicked: tablo.text = ""
+                QQC2.ToolTip.text: C.t("noTable"); QQC2.ToolTip.visible: hovered
+            }
+        }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+            text: C.t("tableHint")
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+        }
+
+        RowLayout {
             Kirigami.FormData.label: C.t("color")
             QQC2.TextField { id: renk; Layout.preferredWidth: Kirigami.Units.gridUnit * 7 }
             Rectangle {
@@ -59,6 +85,11 @@ KCM.SimpleKCM {
     FolderDialog {
         id: klasorSec
         onAccepted: klasor.text = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
+    }
+    FileDialog {
+        id: tabloSec
+        nameFilters: ["Obsidian (*.md *.canvas)"]
+        onAccepted: tablo.text = decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""))
     }
     ColorDialog {
         id: renkSec

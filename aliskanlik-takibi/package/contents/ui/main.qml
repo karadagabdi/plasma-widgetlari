@@ -21,6 +21,7 @@ PlasmoidItem {
     readonly property color renk: Plasmoid.configuration.color
     readonly property int gunSayisi: Plasmoid.configuration.dayCount
     readonly property var baslangic: tarihCoz(Plasmoid.configuration.startDate)
+    readonly property string tablo: Plasmoid.configuration.obsidianTable
 
     property var habits: []
     property var done: ({})
@@ -79,6 +80,16 @@ PlasmoidItem {
     }
     function ekle(ad) { if (ad.trim().length) calistir(["add", habitDir, ad.trim()]); }
     function adlandir(file, ad) { if (ad.trim().length) calistir(["rename", file, ad.trim()]); adlandirilan = ""; }
+    // Bağlı Obsidian tablosunu widget'ın tarih aralığına getir / keep the linked Obsidian table in step
+    function aynala() {
+        if (tablo === "") return;
+        calistir(["mirror", tablo, habitDir, iso(tarihler[0]), iso(tarihler[tarihler.length - 1]),
+                  String(Plasmoid.configuration.color), baslik]);
+    }
+    onTarihlerChanged: aynaZaman.restart()
+    Timer { id: aynaZaman; interval: 400; onTriggered: root.aynala() }
+    Component.onCompleted: aynaZaman.restart()
+
     function sil(file) {
         if (silinecek === file) { calistir(["delete", file]); silinecek = ""; }
         else silinecek = file;
@@ -115,7 +126,9 @@ PlasmoidItem {
     }
     Connections {
         target: Plasmoid.configuration
-        function onHabitDirChanged() { root.habits = []; root.done = {}; root.yuklendi = false; root.yenile(); }
+        function onHabitDirChanged() { root.habits = []; root.done = {}; root.yuklendi = false; root.yenile(); aynaZaman.restart(); }
+        function onObsidianTableChanged() { aynaZaman.restart(); }
+        function onColorChanged() { aynaZaman.restart(); }
     }
 
     fullRepresentation: Item {

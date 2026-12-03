@@ -7,6 +7,7 @@
     <entry name="habitDir" type="String"><default></default></entry>
     <entry name="startDate" type="String"><default></default></entry>
     <entry name="dayCount" type="Int"><default>7</default></entry>
+    <entry name="obsidianTable" type="String"><default></default></entry>
     <entry name="color" type="String"><default>#4CAF50</default></entry>
   </group>
 </kcfg>

@@ -47,6 +47,7 @@ PlasmoidItem {
         kap = kapBul();
         // Basılı tutunca masaüstü düzenleme kipine girmesin (genel düzenleme kipi yine çalışır)
         if (kap) kap.editModeCondition = 1; // ItemContainer.Manual
+        dosyaYoksaOlustur();
     })
 
     // ---- Anlık taşıma ----
@@ -107,7 +108,8 @@ PlasmoidItem {
         var ayar = {
             text: bos ? "" : Plasmoid.configuration.text,
             color: Plasmoid.configuration.color,
-            fontSize: Plasmoid.configuration.fontSize
+            fontSize: Plasmoid.configuration.fontSize,
+            notesDir: Plasmoid.configuration.notesDir
         };
         var a = (c && c.createApplet) ? c.createApplet("org.karadag.yapiskan", [], g) : null;
         if (a && a.configuration) {
@@ -128,6 +130,80 @@ PlasmoidItem {
         id: kabuk
         engine: "executable"
         onNewData: (src, data) => disconnectSource(src)
+    }
+
+    // ---- Dosya / Obsidian eşitleme (isteğe bağlı) ----
+    // notesDir boşsa not yalnızca widget ayarlarında durur. Doluysa not, o klasörde bir .md
+    // dosyasıdır: yazdıkların dosyaya kaydedilir, dosya dışarıdan değişirse (ör. Obsidian) not güncellenir.
+    readonly property string notKlasoru: Plasmoid.configuration.notesDir
+    readonly property string dosya: notKlasoru !== "" && Plasmoid.configuration.noteFile !== ""
+                                    ? notKlasoru + "/" + Plasmoid.configuration.noteFile : ""
+    readonly property string betik: decodeURIComponent(Qt.resolvedUrl("../code/not.py").toString().replace("file://", ""))
+    property real sonMtime: 0
+    property bool kirli: false          // dosyaya yazılmamış yerel değişiklik
+    property bool kaydediliyor: false
+    property bool tekrarKaydet: false
+    property int sayac: 0
+    property var isler: ({})
+
+    function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+    function komut(tur, args) {
+        sayac++;
+        isler[sayac] = tur;
+        dosyaIs.connectSource("python3 " + q(betik) + " " + [tur].concat(args).map(q).join(" ") + " # " + sayac);
+    }
+    function yereldenKaydet(t) {
+        if (Plasmoid.configuration.text !== t) Plasmoid.configuration.text = t;
+        if (notKlasoru === "" || (t === "" && Plasmoid.configuration.noteFile === "")) { kirli = false; return; }
+        if (kaydediliyor) { tekrarKaydet = true; return; }
+        kaydediliyor = true;
+        komut("save", [notKlasoru, Plasmoid.configuration.noteFile, t, C.t("untitled")]);
+    }
+    function dosyaYoksaOlustur() {
+        if (notKlasoru !== "" && Plasmoid.configuration.noteFile === "" && Plasmoid.configuration.text !== "")
+            yereldenKaydet(Plasmoid.configuration.text);
+    }
+    function sil() {
+        if (dosya !== "") komut("trash", [dosya]);   // dosya çöpe, sonra widget kaldırılır
+        else Plasmoid.internalAction("remove").trigger();
+    }
+    Connections {
+        target: Plasmoid.configuration
+        function onNotesDirChanged() { Plasmoid.configuration.noteFile = ""; root.sonMtime = 0; root.dosyaYoksaOlustur(); }
+        function onTextChanged() { if (!root.kirli) root.dosyaYoksaOlustur(); }
+    }
+    Timer {
+        interval: 2000; repeat: true; triggeredOnStart: true
+        running: root.dosya !== ""
+        onTriggered: if (!root.kirli && !root.kaydediliyor) root.komut("read", [root.dosya])
+    }
+    P5Support.DataSource {
+        id: dosyaIs
+        engine: "executable"
+        onNewData: (src, data) => {
+            disconnectSource(src);
+            var m = src.match(/# (\d+)$/), tur = m ? root.isler[m[1]] : "";
+            if (m) delete root.isler[m[1]];
+            var out = null;
+            try { out = JSON.parse(data["stdout"]); } catch (e) {}
+            if (data["exit code"] !== 0) console.warn("sticky-note:", tur, data["stderr"]);
+            if (tur === "save") {
+                root.kaydediliyor = false;
+                if (out) {
+                    if (Plasmoid.configuration.noteFile !== out.file) Plasmoid.configuration.noteFile = out.file;
+                    root.sonMtime = out.mtime;
+                }
+                if (root.tekrarKaydet) { root.tekrarKaydet = false; root.yereldenKaydet(Plasmoid.configuration.text); }
+                else root.kirli = false;
+            } else if (tur === "trash") {
+                Plasmoid.internalAction("remove").trigger();
+            } else if (tur === "read") {
+                if (out && out.exists && out.mtime !== root.sonMtime && !root.kirli && !root.kaydediliyor) {
+                    root.sonMtime = out.mtime;
+                    if (out.text !== Plasmoid.configuration.text) Plasmoid.configuration.text = out.text;
+                }
+            }
+        }
     }
 
     fullRepresentation: Item {
@@ -221,7 +297,7 @@ PlasmoidItem {
                         kirmizi: govde.silSoruyor
                         visible: !govde.paletAcik
                         onTiklandi: {
-                            if (govde.silSoruyor) Plasmoid.internalAction("remove").trigger();
+                            if (govde.silSoruyor) root.sil();
                             else { govde.silSoruyor = true; silZaman.restart(); }
                         }
                     }
@@ -237,7 +313,7 @@ PlasmoidItem {
 
                 QQC2.TextArea {
                     id: metin
-                    text: Plasmoid.configuration.text
+                    Component.onCompleted: text = Plasmoid.configuration.text
                     wrapMode: TextEdit.Wrap
                     textFormat: TextEdit.PlainText
                     color: govde.yazi
@@ -247,7 +323,16 @@ PlasmoidItem {
                     placeholderTextColor: "#80000000"
                     font.pixelSize: Plasmoid.configuration.fontSize
                     background: null
-                    onTextChanged: kaydet.restart()
+                    onTextChanged: if (text !== Plasmoid.configuration.text) { root.kirli = true; kaydet.restart(); }
+                    Connections {   // dışarıdan (dosya/Obsidian) gelen değişiklik
+                        target: Plasmoid.configuration
+                        function onTextChanged() {
+                            if (metin.text === Plasmoid.configuration.text) return;
+                            var c = metin.cursorPosition;
+                            metin.text = Plasmoid.configuration.text;
+                            metin.cursorPosition = Math.min(c, metin.length);
+                        }
+                    }
                     Keys.onPressed: (e) => {
                         if (e.modifiers & Qt.ControlModifier) {
                             if (e.key === Qt.Key_Plus || e.key === Qt.Key_Equal) { boyut(1); e.accepted = true; }
@@ -263,7 +348,7 @@ PlasmoidItem {
             }
             Timer {
                 id: kaydet; interval: 600
-                onTriggered: if (Plasmoid.configuration.text !== metin.text) Plasmoid.configuration.text = metin.text
+                onTriggered: root.yereldenKaydet(metin.text)
             }
 
             // ---- Sağ alt köşe: sürükleyince boyutlandırır ----

@@ -10,6 +10,12 @@ uses, so a folder can be shared with Obsidian, but Obsidian is not required.
   ht.py add    <folder> <title>
   ht.py rename <file> <title>
   ht.py delete <file>
+  ht.py mirror <table file> <folder> <first date> <last date> <color> <title>
+
+"mirror" keeps an Obsidian note (.md) or canvas (.canvas) in step with the
+widget: every habittracker code block in it that shows <folder> gets the
+widget's date range and color, and a heading right above the block gets
+<title>.
 
 An empty <folder> means the built-in default folder
 ($XDG_DATA_HOME/plasma-habit-tracker), which is created when needed.
@@ -68,12 +74,25 @@ def read(path):
         lines, body = split_fm(f.read())
     return lines or [], body
 
-def write(path, lines, body):
-    new = "---\n" + "\n".join(lines) + "\n---\n" + body
+def write_text(path, text):
+    """Atomic write that keeps the file's permissions (mkstemp would make it 0600)."""
+    try:
+        mode = os.stat(path).st_mode & 0o777
+    except FileNotFoundError:
+        mode = 0o666 & ~current_umask()
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".ht-")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(new)
+        f.write(text)
+    os.chmod(tmp, mode)
     os.replace(tmp, path)
+
+def current_umask():
+    m = os.umask(0)
+    os.umask(m)
+    return m
+
+def write(path, lines, body):
+    write_text(path, "---\n" + "\n".join(lines) + "\n---\n" + body)
 
 def drop_key(lines, key):
     keep, i = [], 0
@@ -160,7 +179,52 @@ def cmd_delete(path):
     else:
         desktop_trash(path)
 
+BLOCK = re.compile(r"```habittracker[ \t]*\n(.*?)\n```", re.S)
+
+def mirror_markdown(text, rel, first, last, color, title):
+    out, pos = [], 0
+    for m in BLOCK.finditer(text):
+        try:
+            cfg = json.loads(m.group(1))
+        except ValueError:
+            continue
+        if str(cfg.get("path", "")).strip("/") != rel:
+            continue
+        cfg["firstDisplayedDate"], cfg["lastDisplayedDate"] = first, last
+        cfg.pop("daysToShow", None)
+        if color:
+            cfg["color"] = color
+        before = text[pos:m.start()]
+        if title:  # heading directly above the block
+            hm = re.search(r"(^|\n)(#{1,6})[ \t]+[^\n]*(\n\s*)$", before)
+            if hm:
+                before = before[:hm.start()] + hm.group(1) + hm.group(2) + " " + title + hm.group(3)
+        out.append(before)
+        out.append("```habittracker\n" + json.dumps(cfg, ensure_ascii=False, indent=2) + "\n```")
+        pos = m.end()
+    out.append(text[pos:])
+    return "".join(out)
+
+def cmd_mirror(table, folder, first, last, color, title):
+    vault = obsidian_vault(table)
+    rel = os.path.relpath(os.path.abspath(folder_of(folder)), vault) if vault else ""
+    rel = rel.replace(os.sep, "/").strip("/")
+    with open(table, encoding="utf-8") as f:
+        old = f.read()
+    if table.endswith(".canvas"):
+        data = json.loads(old)
+        for node in data.get("nodes", []):
+            if node.get("type") == "text":
+                node["text"] = mirror_markdown(node["text"], rel, first, last, color, title)
+        new = json.dumps(data, ensure_ascii=False, indent="\t")
+        if new == json.dumps(json.loads(old), ensure_ascii=False, indent="\t"):
+            new = old
+    else:
+        new = mirror_markdown(old, rel, first, last, color, title)
+    if new != old:
+        write_text(table, new)
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     {"list": cmd_list, "toggle": cmd_toggle, "add": cmd_add,
-     "rename": cmd_rename, "delete": cmd_delete}[cmd](*args)
+     "rename": cmd_rename, "delete": cmd_delete, "mirror": cmd_mirror}[cmd](*args)

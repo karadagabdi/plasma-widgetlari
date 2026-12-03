@@ -6,6 +6,8 @@
   <group name="General">
     <entry name="text" type="String"><default></default></entry>
     <entry name="color" type="String"><default>yellow</default></entry>
+    <entry name="notesDir" type="String"><default></default></entry>
+    <entry name="noteFile" type="String"><default></default></entry>
     <entry name="fontSize" type="Int"><default>14</default></entry>
   </group>
 </kcfg>

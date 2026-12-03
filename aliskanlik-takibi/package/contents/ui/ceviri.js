@@ -29,6 +29,10 @@ var sozluk = {
     folderHint:   { tr: "Boş bırakırsan widget kendi klasörünü kullanır (~/.local/share/plasma-habit-tracker). Obsidian kullanıyorsan Habit Tracker 21 eklentisinin klasörünü seçebilirsin; işaretler iki yönde eşitlenir.",
                     en: "Leave empty to use the widget's own folder (~/.local/share/plasma-habit-tracker). If you use Obsidian, pick the folder of the Habit Tracker 21 plugin and marks sync both ways." },
     useDefault:   { tr: "Varsayılan klasörü kullan", en: "Use default folder" },
+    table:        { tr: "Obsidian tablosu:",       en: "Obsidian table:" },
+    tableHint:    { tr: "İsteğe bağlı. Seçtiğin Obsidian notu (.md) ya da canvas'ı (.canvas) içinde bu klasörü gösteren Habit Tracker 21 tabloları, widget'ta gün eklediğinde, çıkardığında ya da tarihte gezdiğinde aynı tarih aralığına güncellenir.",
+                    en: "Optional. Habit Tracker 21 tables showing this folder inside the chosen Obsidian note (.md) or canvas (.canvas) follow the widget: adding or removing days or moving through dates updates their date range too." },
+    noTable:      { tr: "Tabloyu bağlama",         en: "Don't link a table" },
     color:        { tr: "İşaret rengi:",           en: "Mark color:" },
     days:         { tr: "Gösterilen gün sayısı:",  en: "Days shown:" }
 };

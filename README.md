@@ -58,7 +58,16 @@ Everything is done on the note itself, no edit mode needed:
 | Delete | 🗑 button, then confirm with ✔ within 3 seconds |
 | Font size | `Ctrl` + mouse wheel, or `Ctrl` + `+` / `-` |
 
-The buttons appear when the mouse is over the note. The text is saved in Plasma's widget settings.
+The buttons appear when the mouse is over the note.
+
+### Optional: save notes as files (Obsidian)
+
+By default a note is stored in Plasma's widget settings. To keep it as a Markdown file instead, right-click the note → **Configure…** and pick a folder, for example a `Notes` folder in your Obsidian vault.
+
+- The note is saved there as a `.md` file named after its first line.
+- Sync works both ways: what you type on the desktop is saved to the file, and edits made in Obsidian show up on the note within 2 seconds.
+- Duplicated notes use the same folder and get their own file.
+- Deleting the note moves its file to the vault's `.trash` folder (or the desktop trash outside a vault).
 
 ## Habit Tracker
 
@@ -89,6 +98,12 @@ If you use Obsidian with the [Habit Tracker 21](https://github.com/zincplusplus/
 2. Pick the folder your Habit Tracker 21 code block points to (its `path`).
 
 Marks then sync both ways: a click on the desktop shows up in Obsidian, and a click in Obsidian shows up on the desktop within 5 seconds. Habits deleted from the widget go to the vault's `.trash` folder, as in Obsidian.
+
+Rows (habits) are files, so they appear in Obsidian by themselves. Columns (the date range) live inside each Obsidian table, so to have those follow the widget too:
+
+3. In the same settings page, pick an **Obsidian table**: the note (`.md`) or canvas (`.canvas`) that holds your Habit Tracker 21 table.
+
+Adding or removing days, or moving through dates in the widget, then updates that table's date range, and a heading right above the table gets the new title (e.g. `## November 1–30`).
 
 To go back to the built-in folder, clear the folder field (the ✕ button next to it).
 
