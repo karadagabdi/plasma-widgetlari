@@ -6,8 +6,8 @@ KDE Plasma 6 için iki masaüstü widget'ı. İkisi de doğrudan masaüstünde d
 
 | Widget | Ne yapar |
 |---|---|
-| [**Yapışkan Not**](yapiskan-not/) | Plasma'nın düzenleme kipine girmeden anında taşınabilen, boyutlandırılabilen ve çoğaltılabilen not |
-| [**Alışkanlık Takibi**](aliskanlik-takibi/) | Günlük alışkanlıklarını masaüstünde işaretle. Tek başına çalışır; istersen [Obsidian](https://obsidian.md) ile eşitlenir |
+| [**Yapışkan Not**](sticky-notes/) | Plasma'nın düzenleme kipine girmeden anında taşınabilen, boyutlandırılabilen ve çoğaltılabilen not |
+| [**Alışkanlık Takibi**](habit-tracker/) | Günlük alışkanlıklarını masaüstünde işaretle. Tek başına çalışır; istersen [Obsidian](https://obsidian.md) ile eşitlenir |
 
 Widget'lar sistem dilini kullanır: sistem Türkçeyse Türkçe, değilse İngilizce görünür.
 
@@ -27,7 +27,7 @@ cd plasma-widgetlari
 
 Sonra masaüstüne sağ tıkla → **Widget Ekle…** → "Yapışkan Not" ya da "Alışkanlık Takibi".
 
-Yalnızca birini kurmak için: `./install.sh yapiskan-not` ya da `./install.sh aliskanlik-takibi`
+Yalnızca birini kurmak için: `./install.sh sticky-notes` ya da `./install.sh habit-tracker`
 
 Güncelledikten sonra yeni sürümün yüklenmesi için Plasma'yı yeniden başlat:
 

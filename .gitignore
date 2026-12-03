@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .ht-*
+.venv/
+build/
+dist/
+*.AppImage
+AppDir/
+.superpowers/
+.pytest_cache/

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Widget'ları kurar ya da günceller / Installs or updates the widgets (KDE Plasma 6).
 # Kullanım / Usage: ./install.sh                 -> hepsi / all
-#                   ./install.sh yapiskan-not    -> yalnızca biri / only one
+#                   ./install.sh sticky-notes    -> yalnızca biri / only one
 set -euo pipefail
 cd "$(dirname "$0")"
-paketler=("${@:-aliskanlik-takibi yapiskan-not}")
+paketler=("${@:-habit-tracker sticky-notes}")
 for p in ${paketler[@]}; do
-    id=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['KPlugin']['Id'])" "$p/package/metadata.json")
+    id=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['KPlugin']['Id'])" "$p/plasma-widget/metadata.json")
     if kpackagetool6 -t Plasma/Applet -l 2>/dev/null | grep -qx "$id"; then
-        kpackagetool6 -t Plasma/Applet -u "$p/package"
+        kpackagetool6 -t Plasma/Applet -u "$p/plasma-widget"
     else
-        kpackagetool6 -t Plasma/Applet -i "$p/package"
+        kpackagetool6 -t Plasma/Applet -i "$p/plasma-widget"
     fi
 done
 echo

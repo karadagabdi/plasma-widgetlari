@@ -6,8 +6,8 @@ Two desktop widgets for KDE Plasma 6. Both live on the desktop itself: they stay
 
 | Widget | What it does |
 |---|---|
-| [**Sticky Note**](yapiskan-not/) | A note you can move, resize and duplicate instantly, without entering Plasma's edit mode |
-| [**Habit Tracker**](aliskanlik-takibi/) | Tick off daily habits on your desktop. Works on its own; can optionally sync with [Obsidian](https://obsidian.md) |
+| [**Sticky Note**](sticky-notes/) | A note you can move, resize and duplicate instantly, without entering Plasma's edit mode |
+| [**Habit Tracker**](habit-tracker/) | Tick off daily habits on your desktop. Works on its own; can optionally sync with [Obsidian](https://obsidian.md) |
 
 The widgets follow your system language: Turkish on a Turkish system, English otherwise.
 
@@ -27,7 +27,7 @@ cd plasma-widgetlari
 
 Then right-click the desktop → **Add Widgets…** → "Sticky Note" or "Habit Tracker".
 
-To install only one: `./install.sh yapiskan-not` or `./install.sh aliskanlik-takibi`
+To install only one: `./install.sh sticky-notes` or `./install.sh habit-tracker`
 
 After updating, restart Plasma to load the new version:
 
