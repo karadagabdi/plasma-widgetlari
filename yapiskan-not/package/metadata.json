@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "org.karadag.yapiskan",
+        "Name": "Yapışkan Not",
+        "Description": "Düzenleme kipine girmeden taşınabilen, boyutlandırılabilen ve çoğaltılabilen yapışkan not",
+        "Icon": "knotes",
+        "Authors": [{ "Name": "karadagabdi" }],
+        "Version": "1.0",
+        "License": "MIT",
+        "Website": "https://github.com/karadagabdi/plasma-widgetlari"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

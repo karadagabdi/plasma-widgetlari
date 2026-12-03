@@ -1,0 +1,288 @@
+/*
+ * Yapışkan Not — Plasma 6 masaüstü widget'ı
+ * Üst çubuktan sürükle: taşı · Sağ alt köşeden sürükle: boyutlandır
+ * Düğmeler: renk · çoğalt · yeni not · sil
+ * Ctrl + fare tekerleği: yazı boyutu
+ */
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.components as PC3
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasma5support as P5Support
+
+PlasmoidItem {
+    id: root
+    preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+
+    readonly property var renkler: ({
+        yellow: { bg: "#fff3a8", bar: "#f7e06e", ad: "Sarı" },
+        pink:   { bg: "#ffd1dc", bar: "#f8aabd", ad: "Pembe" },
+        green:  { bg: "#d4f5c9", bar: "#ade59a", ad: "Yeşil" },
+        blue:   { bg: "#cde8ff", bar: "#9fcff7", ad: "Mavi" },
+        purple: { bg: "#e6d6ff", bar: "#cbb0fa", ad: "Mor" },
+        orange: { bg: "#ffe0bf", bar: "#fbc48c", ad: "Turuncu" },
+        white:  { bg: "#fafafa", bar: "#e3e3e3", ad: "Beyaz" }
+    })
+    readonly property var renk: renkler[Plasmoid.configuration.color] || renkler.yellow
+
+    // Widget'ı saran masaüstü kabı (ItemContainer). Panelde ya da başka yerde null kalır.
+    property Item kap: null
+    function kapBul() {
+        var p = root.parent;
+        while (p) {
+            if (p.layout !== undefined && p.editModeCondition !== undefined && p.layout && p.layout.positionItem) {
+                return p;
+            }
+            p = p.parent;
+        }
+        return null;
+    }
+    Component.onCompleted: Qt.callLater(function() {
+        kap = kapBul();
+        // Basılı tutunca masaüstü düzenleme kipine girmesin (genel düzenleme kipi yine çalışır)
+        if (kap) kap.editModeCondition = 1; // ItemContainer.Manual
+    })
+
+    function cogalt(bos) {
+        var c = Plasmoid.containment;
+        var g = kap ? Qt.rect(kap.x + 32, kap.y + 32, kap.width, kap.height) : Qt.rect(-1, -1, 0, 0);
+        var ayar = {
+            text: bos ? "" : Plasmoid.configuration.text,
+            color: Plasmoid.configuration.color,
+            fontSize: Plasmoid.configuration.fontSize
+        };
+        var a = (c && c.createApplet) ? c.createApplet("org.karadag.yapiskan", [], g) : null;
+        if (a && a.configuration) {
+            for (var k in ayar) a.configuration[k] = ayar[k];
+            return;
+        }
+        // Yedek yol: Plasma betik arayüzü (D-Bus) ile ekle
+        if (a) return;
+        var js = "var d=desktopById(" + c.id + ");var w=d.addWidget('org.karadag.yapiskan',"
+               + [g.x, g.y, g.width, g.height].map(Math.round).join(",") + ");"
+               + "w.currentConfigGroup=['General'];";
+        for (var k2 in ayar) js += "w.writeConfig(" + JSON.stringify(k2) + "," + JSON.stringify(ayar[k2]) + ");";
+        kabuk.connectSource("qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '"
+                            + js.replace(/'/g, "'\\''") + "'");
+    }
+
+    P5Support.DataSource {
+        id: kabuk
+        engine: "executable"
+        onNewData: (src, data) => disconnectSource(src)
+    }
+
+    fullRepresentation: Item {
+        id: govde
+        Layout.minimumWidth: 140
+        Layout.minimumHeight: 110
+        Layout.preferredWidth: 260
+        Layout.preferredHeight: 260
+
+        property bool silSoruyor: false
+        property bool paletAcik: false
+        readonly property color yazi: "#2b2b2b"
+
+        HoverHandler { id: uzerinde }
+
+        // gölge
+        Rectangle {
+            anchors.fill: kagit
+            anchors.topMargin: 3; anchors.leftMargin: 2; anchors.rightMargin: -2; anchors.bottomMargin: -4
+            radius: kagit.radius
+            color: "#000000"; opacity: 0.18
+        }
+
+        Rectangle {
+            id: kagit
+            anchors.fill: parent
+            anchors.margins: 4
+            radius: 6
+            color: root.renk.bg
+            clip: true
+
+            // ---- Üst çubuk: sürükleyince taşır ----
+            Rectangle {
+                id: cubuk
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 30
+                color: root.renk.bar
+                radius: kagit.radius
+                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: parent.radius; color: parent.color }
+
+                MouseArea {
+                    id: tasi
+                    anchors.fill: parent
+                    enabled: root.kap !== null
+                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                    property point bas
+                    property point kapBas
+                    onPressed: (fare) => {
+                        var k = root.kap;
+                        bas = mapToItem(k.parent, fare.x, fare.y);
+                        kapBas = Qt.point(k.x, k.y);
+                        k.layout.releaseSpace(k);
+                    }
+                    onPositionChanged: (fare) => {
+                        if (!pressed) return;
+                        var k = root.kap, p = mapToItem(k.parent, fare.x, fare.y);
+                        k.x = Math.max(0, Math.min(k.parent.width - k.width, kapBas.x + p.x - bas.x));
+                        k.y = Math.max(0, Math.min(k.parent.height - k.height, kapBas.y + p.y - bas.y));
+                    }
+                    onReleased: { root.kap.layout.positionItem(root.kap); }
+                    onCanceled: released(null)
+                }
+
+                Row {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 2 }
+                    spacing: 0
+                    opacity: uzerinde.hovered || govde.paletAcik || govde.silSoruyor ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
+
+                    Repeater {
+                        model: govde.paletAcik ? Object.keys(root.renkler) : []
+                        Rectangle {
+                            width: 18; height: 18; radius: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: root.renkler[modelData].bar
+                            border.width: Plasmoid.configuration.color === modelData ? 2 : 1
+                            border.color: "#55000000"
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: { Plasmoid.configuration.color = modelData; govde.paletAcik = false; }
+                            }
+                        }
+                    }
+                    Item { width: 4; height: 1; visible: govde.paletAcik }
+
+                    Dugme { ikon: "color-management"; ipucu: "Renk"; onTiklandi: govde.paletAcik = !govde.paletAcik }
+                    Dugme { ikon: "edit-copy"; ipucu: "Notu çoğalt"; onTiklandi: root.cogalt(false); visible: !govde.paletAcik }
+                    Dugme { ikon: "list-add"; ipucu: "Yeni boş not"; onTiklandi: root.cogalt(true); visible: !govde.paletAcik }
+                    Dugme {
+                        ikon: govde.silSoruyor ? "dialog-ok" : "edit-delete"
+                        ipucu: govde.silSoruyor ? "Silmeyi onayla" : "Notu sil"
+                        kirmizi: govde.silSoruyor
+                        visible: !govde.paletAcik
+                        onTiklandi: {
+                            if (govde.silSoruyor) Plasmoid.internalAction("remove").trigger();
+                            else { govde.silSoruyor = true; silZaman.restart(); }
+                        }
+                    }
+                }
+                Timer { id: silZaman; interval: 3000; onTriggered: govde.silSoruyor = false }
+            }
+
+            // ---- Metin ----
+            QQC2.ScrollView {
+                anchors { left: parent.left; right: parent.right; top: cubuk.bottom; bottom: parent.bottom }
+                anchors.margins: 6
+                anchors.bottomMargin: 14
+
+                QQC2.TextArea {
+                    id: metin
+                    text: Plasmoid.configuration.text
+                    wrapMode: TextEdit.Wrap
+                    textFormat: TextEdit.PlainText
+                    color: govde.yazi
+                    selectedTextColor: "#ffffff"
+                    selectionColor: "#5a7fd1"
+                    placeholderText: "Not yaz…"
+                    placeholderTextColor: "#80000000"
+                    font.pixelSize: Plasmoid.configuration.fontSize
+                    background: null
+                    onTextChanged: kaydet.restart()
+                    Keys.onPressed: (e) => {
+                        if (e.modifiers & Qt.ControlModifier) {
+                            if (e.key === Qt.Key_Plus || e.key === Qt.Key_Equal) { boyut(1); e.accepted = true; }
+                            else if (e.key === Qt.Key_Minus) { boyut(-1); e.accepted = true; }
+                        }
+                    }
+                    function boyut(d) { Plasmoid.configuration.fontSize = Math.max(8, Math.min(48, Plasmoid.configuration.fontSize + d)); }
+                    WheelHandler {
+                        acceptedModifiers: Qt.ControlModifier
+                        onWheel: (e) => metin.boyut(e.angleDelta.y > 0 ? 1 : -1)
+                    }
+                }
+            }
+            Timer {
+                id: kaydet; interval: 600
+                onTriggered: if (Plasmoid.configuration.text !== metin.text) Plasmoid.configuration.text = metin.text
+            }
+
+            // ---- Sağ alt köşe: sürükleyince boyutlandırır ----
+            Item {
+                id: kose
+                width: 22; height: 22
+                anchors { right: parent.right; bottom: parent.bottom }
+                visible: root.kap !== null
+                Canvas {
+                    anchors.fill: parent
+                    opacity: uzerinde.hovered || boyutla.pressed ? 0.55 : 0.2
+                    onPaint: {
+                        var c = getContext("2d");
+                        c.strokeStyle = "#000"; c.lineWidth = 1.5;
+                        for (var i = 1; i <= 3; i++) {
+                            c.beginPath(); c.moveTo(width - 4 * i - 3, height - 3); c.lineTo(width - 3, height - 4 * i - 3); c.stroke();
+                        }
+                    }
+                }
+                MouseArea {
+                    id: boyutla
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    cursorShape: Qt.SizeFDiagCursor
+                    property point bas
+                    property size kapBas
+                    onPressed: (fare) => {
+                        var k = root.kap;
+                        bas = mapToItem(k.parent, fare.x, fare.y);
+                        kapBas = Qt.size(k.width, k.height);
+                        k.layout.releaseSpace(k);
+                    }
+                    onPositionChanged: (fare) => {
+                        if (!pressed) return;
+                        var k = root.kap, p = mapToItem(k.parent, fare.x, fare.y);
+                        k.width = Math.max(150, Math.min(k.parent.width - k.x, kapBas.width + p.x - bas.x));
+                        k.height = Math.max(120, Math.min(k.parent.height - k.y, kapBas.height + p.y - bas.y));
+                    }
+                    onReleased: { root.kap.layout.positionItem(root.kap); }
+                    onCanceled: released(null)
+                }
+            }
+        }
+    }
+
+    component Dugme: Item {
+        id: d
+        property string ikon
+        property string ipucu
+        property bool kirmizi: false
+        signal tiklandi()
+        width: 26; height: 26
+        Rectangle {
+            anchors.fill: parent; anchors.margins: 2; radius: 4
+            color: d.kirmizi ? "#e05555" : "#000000"
+            opacity: d.kirmizi ? 0.9 : (ma.containsMouse ? 0.12 : 0)
+        }
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: 16; height: 16
+            source: d.ikon
+            color: d.kirmizi ? "#ffffff" : "#333333"
+            isMask: true
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: d.tiklandi()
+        }
+        PC3.ToolTip { text: d.ipucu; visible: ma.containsMouse; delay: 600 }
+    }
+}

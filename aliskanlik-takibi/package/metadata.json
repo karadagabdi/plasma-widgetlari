@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "org.karadag.aliskanlik",
+        "Name": "Alışkanlık Takibi",
+        "Description": "Obsidian Habit Tracker 21 alışkanlıklarını masaüstünde gösterir; tıklayarak işaretle, satır/sütun ekle",
+        "Icon": "view-calendar-tasks",
+        "Authors": [
+            {
+                "Name": "karadagabdi"
+            }
+        ],
+        "Version": "1.1",
+        "License": "MIT",
+        "Website": "https://github.com/karadagabdi/plasma-widgetlari"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

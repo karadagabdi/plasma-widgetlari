@@ -1,0 +1,349 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.plasma.plasmoid
+import org.kde.plasma.components as PC3
+import org.kde.plasma.plasma5support as P5Support
+import org.kde.kirigami as Kirigami
+
+PlasmoidItem {
+    id: root
+    preferredRepresentation: fullRepresentation
+
+    // Ayarlar Plasmoid.configuration içinde saklanır (contents/config/main.xml)
+    readonly property string habitDir: Plasmoid.configuration.habitDir
+    readonly property color renk: Plasmoid.configuration.color
+    readonly property int gunSayisi: Plasmoid.configuration.dayCount
+    readonly property var baslangic: tarihCoz(Plasmoid.configuration.startDate)
+
+    property var habits: []
+    property var done: ({})
+    property int pending: 0
+    property bool klasorHata: false
+    property int sayac: 0
+    property string bugun: iso(new Date())
+
+    // düzenleme durumu
+    property bool duzenle: false
+    property string silinecek: ""
+    property string adlandirilan: ""
+    onDuzenleChanged: { silinecek = ""; adlandirilan = ""; }
+
+    readonly property string script: decodeURIComponent(Qt.resolvedUrl("../code/ht.py").toString().replace("file://", ""))
+    readonly property var gunAdlari: ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+    readonly property var aylar: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    readonly property var tarihler: {
+        var a = [];
+        for (var i = 0; i < gunSayisi; i++)
+            a.push(new Date(baslangic.getFullYear(), baslangic.getMonth(), baslangic.getDate() + i));
+        return a;
+    }
+    readonly property string baslik: {
+        var a = tarihler[0], b = tarihler[tarihler.length - 1];
+        if (gunSayisi === 1) return a.getDate() + " " + aylar[a.getMonth()];
+        if (a.getMonth() === b.getMonth()) return a.getDate() + "–" + b.getDate() + " " + aylar[a.getMonth()];
+        return a.getDate() + " " + aylar[a.getMonth()] + " – " + b.getDate() + " " + aylar[b.getMonth()];
+    }
+
+    function iso(d) {
+        function p(n) { return n < 10 ? "0" + n : "" + n; }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    }
+    function tarihCoz(s) {
+        var p = String(s).split("-");
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        return isNaN(d.getTime()) ? new Date() : d;
+    }
+    function kaydir(gun) {
+        Plasmoid.configuration.startDate = iso(new Date(baslangic.getFullYear(), baslangic.getMonth(), baslangic.getDate() + gun));
+    }
+    function buHafta() {
+        var t = new Date(), g = (t.getDay() + 6) % 7;   // Pazartesi başlangıç
+        Plasmoid.configuration.startDate = iso(new Date(t.getFullYear(), t.getMonth(), t.getDate() - g));
+    }
+    function sutun(n) { Plasmoid.configuration.dayCount = Math.max(1, Math.min(31, gunSayisi + n)); }
+
+    function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+    function calistir(args) {
+        pending++;
+        sayac++;
+        exec.connectSource("python3 " + q(script) + " " + args.map(q).join(" ") + " # " + sayac);
+    }
+    function yenile() { if (pending === 0 && habitDir !== "") exec.connectSource("python3 " + q(script) + " list " + q(habitDir)); }
+    function degistir(file, date) {
+        var k = file + "|" + date, d = Object.assign({}, done);
+        if (d[k]) delete d[k]; else d[k] = true;
+        done = d;
+        calistir(["toggle", file, date]);
+    }
+    function ekle(ad) { if (ad.trim().length) calistir(["add", habitDir, ad.trim()]); }
+    function adlandir(file, ad) { if (ad.trim().length) calistir(["rename", file, ad.trim()]); adlandirilan = ""; }
+    function sil(file) {
+        if (silinecek === file) { calistir(["delete", file]); silinecek = ""; }
+        else silinecek = file;
+    }
+
+    P5Support.DataSource {
+        id: exec
+        engine: "executable"
+        connectedSources: []
+        onNewData: (src, data) => {
+            disconnectSource(src);
+            if (src.indexOf(" list ") < 0) {
+                if (data["exit code"] !== 0) console.warn("aliskanlik:", src, data["stderr"]);
+                root.pending = Math.max(0, root.pending - 1);
+                root.yenile();
+                return;
+            }
+            if (root.pending > 0) return;
+            root.klasorHata = data["exit code"] !== 0;
+            if (root.klasorHata) return;
+            try {
+                var list = JSON.parse(data["stdout"]), d = {};
+                list.forEach(h => h.entries.forEach(e => d[h.file + "|" + e] = true));
+                root.habits = list;
+                root.done = d;
+            } catch (e) { console.warn("aliskanlik:", e, data["stderr"]); }
+        }
+    }
+
+    Timer {
+        interval: 5000; running: true; repeat: true; triggeredOnStart: true
+        onTriggered: { root.bugun = root.iso(new Date()); root.yenile(); }
+    }
+    Connections {
+        target: Plasmoid.configuration
+        function onHabitDirChanged() { root.yenile(); }
+    }
+
+    fullRepresentation: Item {
+        id: govde
+        Layout.minimumWidth: Kirigami.Units.gridUnit * 16
+        Layout.minimumHeight: Kirigami.Units.gridUnit * 14
+        Layout.preferredWidth: 420
+        Layout.preferredHeight: 500
+
+        readonly property color yazi: Kirigami.Theme.textColor
+        function soluk(a) { return Qt.rgba(yazi.r, yazi.g, yazi.b, a); }
+
+        readonly property real isimW: Math.min(150, width * 0.32)
+        readonly property real ekW: root.duzenle ? 64 : 0          // sağdaki düzenleme sütunu
+        readonly property real ekH: root.duzenle ? 44 : 0          // alttaki "yeni alışkanlık" satırı
+        readonly property real hucre: Math.max(16, Math.min(
+            (width - isimW - ekW - 8) / root.gunSayisi,
+            (height - ust.height - ekH - 16) / (root.habits.length + 1)))
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 4
+            spacing: 6
+            visible: root.habitDir !== "" && !root.klasorHata
+
+            // ---- Başlık satırı ----
+            RowLayout {
+                id: ust
+                Layout.fillWidth: true
+                spacing: 2
+                PC3.Label {
+                    text: root.baslik
+                    font.bold: true
+                    font.pixelSize: 20
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+                PC3.ToolButton {
+                    visible: root.duzenle; icon.name: "go-previous"
+                    onClicked: root.kaydir(-root.gunSayisi)
+                    PC3.ToolTip.text: "Önceki dönem"; PC3.ToolTip.visible: hovered
+                }
+                PC3.ToolButton {
+                    visible: root.duzenle; icon.name: "go-jump-today"
+                    onClicked: root.buHafta()
+                    PC3.ToolTip.text: "Bu hafta"; PC3.ToolTip.visible: hovered
+                }
+                PC3.ToolButton {
+                    visible: root.duzenle; icon.name: "go-next"
+                    onClicked: root.kaydir(root.gunSayisi)
+                    PC3.ToolTip.text: "Sonraki dönem"; PC3.ToolTip.visible: hovered
+                }
+                PC3.ToolButton {
+                    icon.name: root.duzenle ? "dialog-ok-apply" : "document-edit"
+                    checkable: true
+                    checked: root.duzenle
+                    opacity: root.duzenle || hovered ? 1 : 0.45
+                    onToggled: root.duzenle = checked
+                    PC3.ToolTip.text: root.duzenle ? "Düzenlemeyi bitir" : "Düzenle"; PC3.ToolTip.visible: hovered
+                }
+            }
+
+            Column {
+                spacing: 0
+
+                // ---- Gün başlıkları ----
+                Row {
+                    Item { width: isimW; height: hucre }
+                    Repeater {
+                        model: root.tarihler
+                        Column {
+                            width: hucre; height: hucre
+                            readonly property bool bugunMu: root.iso(modelData) === root.bugun
+                            PC3.Label {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: root.gunAdlari[modelData.getDay()]
+                                font.pixelSize: Math.max(9, hucre * 0.26)
+                                opacity: parent.bugunMu ? 1 : 0.7
+                                color: parent.bugunMu ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
+                            }
+                            PC3.Label {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: modelData.getDate()
+                                font.pixelSize: Math.max(11, hucre * 0.34)
+                                font.bold: true
+                                color: parent.bugunMu ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
+                            }
+                        }
+                    }
+                    // sütun ekle / çıkar
+                    Row {
+                        visible: root.duzenle
+                        width: ekW; height: hucre
+                        PC3.ToolButton {
+                            width: 32; height: Math.min(32, hucre); anchors.verticalCenter: parent.verticalCenter
+                            icon.name: "list-remove"; enabled: root.gunSayisi > 1
+                            onClicked: root.sutun(-1)
+                            PC3.ToolTip.text: "Son günü (sütunu) çıkar"; PC3.ToolTip.visible: hovered
+                        }
+                        PC3.ToolButton {
+                            width: 32; height: Math.min(32, hucre); anchors.verticalCenter: parent.verticalCenter
+                            icon.name: "list-add"; enabled: root.gunSayisi < 31
+                            onClicked: root.sutun(1)
+                            PC3.ToolTip.text: "Gün (sütun) ekle"; PC3.ToolTip.visible: hovered
+                        }
+                    }
+                }
+
+                // ---- Alışkanlık satırları ----
+                Repeater {
+                    model: root.habits
+                    Row {
+                        property var h: modelData
+                        Item {
+                            width: isimW; height: hucre
+                            PC3.Label {
+                                anchors.fill: parent
+                                visible: root.adlandirilan !== h.file
+                                text: h.title
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                                font.pixelSize: Math.max(12, hucre * 0.36)
+                                font.underline: root.duzenle && adMa.containsMouse
+                                MouseArea {
+                                    id: adMa
+                                    anchors.fill: parent
+                                    enabled: root.duzenle
+                                    hoverEnabled: true
+                                    cursorShape: root.duzenle ? Qt.IBeamCursor : Qt.ArrowCursor
+                                    onClicked: root.adlandirilan = h.file
+                                }
+                            }
+                            PC3.TextField {
+                                anchors.fill: parent
+                                anchors.rightMargin: 4
+                                visible: root.adlandirilan === h.file
+                                text: h.title
+                                onVisibleChanged: if (visible) { forceActiveFocus(); selectAll(); }
+                                onAccepted: root.adlandir(h.file, text)
+                                Keys.onEscapePressed: root.adlandirilan = ""
+                            }
+                        }
+                        Repeater {
+                            model: root.tarihler
+                            Item {
+                                width: hucre; height: hucre
+                                readonly property string tarih: root.iso(modelData)
+                                readonly property bool isaretli: !!root.done[h.file + "|" + tarih]
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: Math.max(2, hucre * 0.1)
+                                    radius: width * 0.22
+                                    color: parent.isaretli ? root.renk : govde.soluk(ma.containsMouse ? 0.18 : 0.07)
+                                    border.width: parent.tarih === root.bugun ? 2 : 1
+                                    border.color: parent.tarih === root.bugun ? Kirigami.Theme.highlightColor : govde.soluk(0.15)
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Kirigami.Icon {
+                                        anchors.centerIn: parent
+                                        width: parent.width * 0.6; height: width
+                                        source: "checkmark"
+                                        color: "white"
+                                        isMask: true
+                                        visible: parent.parent.isaretli
+                                    }
+                                }
+                                MouseArea {
+                                    id: ma
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.degistir(h.file, parent.tarih)
+                                }
+                            }
+                        }
+                        // satır sil (iki tık: önce "Sil?" sorar)
+                        Item {
+                            visible: root.duzenle
+                            width: ekW; height: hucre
+                            PC3.ToolButton {
+                                anchors.centerIn: parent
+                                height: Math.min(32, hucre)
+                                readonly property bool soruyor: root.silinecek === h.file
+                                icon.name: soruyor ? "" : "edit-delete"
+                                text: soruyor ? "Sil?" : ""
+                                display: soruyor ? QQC2.AbstractButton.TextOnly : QQC2.AbstractButton.IconOnly
+                                palette.buttonText: soruyor ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                                onClicked: root.sil(h.file)
+                                PC3.ToolTip.text: soruyor ? "Onaylamak için tekrar tıkla (Obsidian çöpüne taşınır)" : "Alışkanlığı sil"
+                                PC3.ToolTip.visible: hovered
+                            }
+                        }
+                    }
+                }
+
+                // ---- Yeni alışkanlık (satır ekle) ----
+                RowLayout {
+                    visible: root.duzenle
+                    width: isimW + hucre * root.gunSayisi + ekW
+                    height: ekH
+                    PC3.TextField {
+                        id: yeniAd
+                        Layout.fillWidth: true
+                        placeholderText: "Yeni alışkanlık adı…"
+                        onAccepted: { root.ekle(text); text = ""; }
+                        Keys.onEscapePressed: text = ""
+                    }
+                    PC3.ToolButton {
+                        icon.name: "list-add"
+                        text: "Satır ekle"
+                        enabled: yeniAd.text.trim().length > 0
+                        onClicked: { root.ekle(yeniAd.text); yeniAd.text = ""; }
+                    }
+                }
+            }
+            Item { Layout.fillHeight: true }
+        }
+
+        // Klasör seçilmemiş ya da okunamıyorsa
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width - Kirigami.Units.gridUnit * 2
+            visible: root.habitDir === "" || root.klasorHata
+            icon.name: "folder-open"
+            text: root.habitDir === "" ? "Alışkanlık klasörü seçilmedi" : "Klasör okunamadı"
+            explanation: "Obsidian'daki Habit Tracker 21 alışkanlık klasörünü seç."
+            helpfulAction: QQC2.Action {
+                icon.name: "configure"
+                text: "Yapılandır…"
+                onTriggered: Plasmoid.internalAction("configure").trigger()
+            }
+        }
+    }
+}
