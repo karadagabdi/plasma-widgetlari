@@ -1,6 +1,6 @@
 # Yapışkan Not ve Alışkanlık Takibi: Windows ve Linux uygulamaları
 
-Tarih: 2026-12-03 · Durum: onay bekliyor
+Tarih: 2026-12-03 · Durum: onaylandı (klasör adları İngilizce, test ortamı yok)
 
 ## Amaç ve neden
 
@@ -58,23 +58,25 @@ Kullanıcı seçti: eklentinin bir kez kurulup oturumun yeniden açılması kabu
 
 ## Depo düzeni
 
-Kullanıcı istedi: not uygulaması ve widget'ı bir klasörde, alışkanlık uygulaması ve widget'ı ayrı bir klasörde.
+Kullanıcı istedi: not uygulaması ve widget'ı bir klasörde, alışkanlık uygulaması ve widget'ı ayrı bir klasörde; klasör adları İngilizce.
 
 ```
-yapiskan-not/
+sticky-notes/
   README.md
   plasma-widget/       ← şimdiki yapiskan-not/package (kod değişmez)
-  uygulama/            ← PySide6 uygulaması + paketleme dosyaları
-  gnome-eklentisi/     ← yardımcı GNOME eklentisi
-aliskanlik-takibi/
+  app/                 ← PySide6 uygulaması + paketleme dosyaları
+  gnome-extension/     ← yardımcı GNOME eklentisi
+habit-tracker/
   README.md
-  plasma-widget/
-  uygulama/
-  gnome-eklentisi/
-.github/workflows/     ← sürüm derleme
+  plasma-widget/       ← şimdiki aliskanlik-takibi/package (kod değişmez)
+  app/
+  gnome-extension/
+.github/workflows/     ← sürüm derleme ve masaüstü testleri
 install.sh             ← Plasma widget'larını kurar (yolları güncellenir)
 README.md, README.tr.md, LICENSE
 ```
+
+Widget kimlikleri (`org.karadag.yapiskan`, `org.karadag.aliskanlik`) değişmez; kurulu widget'lar etkilenmez.
 
 Her klasör kendi içinde bağımsızdır: iki uygulama ortak kod paylaşmaz. Masaüstüne sabitleme modülü (~200 satır) iki uygulamada kopya olarak durur. Benim kararım; amaç, birinin yalnızca bir klasörü alıp kullanabilmesi.
 
@@ -101,8 +103,8 @@ Widget'taki her şey aynen; farkları aşağıda.
 - **Yazı boyutu:** Ctrl+tekerlek, Ctrl + / Ctrl −.
 - **Depolama:** Her not bir `.md` dosyası; dosya adı ilk satırdan gelir. Kurallar `not.py`'deki gibi: Markdown işaretleri atılır, en fazla 50 karakter, çakışırsa " (2)" eklenir, boşsa "Not YYYY-AA-GG SS-DD-ss". Kaydetme 600 ms gecikmeli ve atomiktir, dosya izinleri korunur. Dışarıdan (Obsidian'dan) yapılan değişiklik 2 saniye içinde nota gelir.
 - **Not klasörü:** Varsayılan olarak uygulamanın veri klasörü:
-  - Windows: `%APPDATA%\YapiskanNot\Notlar`
-  - Linux: `~/.local/share/yapiskan-not/Notlar`
+  - Windows: `%APPDATA%\karadag\sticky-notes\notes`
+  - Linux: `~/.local/share/karadag-sticky-notes/notes`
 
   Ayarlardan başka bir klasör seçilebilir (ör. Obsidian kasasındaki `Notlar`). Klasör değişince açık notlar yeni klasöre yeni dosyalar olarak yazılır, eski dosyalara dokunulmaz.
 - **Hangi dosyalar not olarak açılır:** Klasördeki her `.md` değil, yalnızca uygulamanın açtığı notlar. Not ↔ dosya bağlantısı, renk, konum, boyut ve yazı boyutu bir durum dosyasında (`durum.json`, ayar klasöründe) tutulur. Böylece klasör olarak bir Obsidian kasası seçilince masaüstü yüzlerce notla dolmaz.
@@ -131,10 +133,10 @@ Widget'taki tablo aynen; farkları aşağıda.
 
 ## Dağıtım
 
-- **Sürüm etiketi:** Her uygulamanın kendi etiketi var: `yapiskan-not-v1.0.0`, `aliskanlik-takibi-v1.0.0`. Etiket gönderilince GitHub Actions derler ve sürüm sayfasına şunları koyar:
-  - `YapiskanNot-1.0.0-Kurulum.exe`: Inno Setup ile yapılır. Yönetici izni istemez, kullanıcıya kurar; Başlat menüsü kısayolu ve kaldırıcı ekler; "oturum açılınca başlat" seçeneği varsayılan olarak işaretlidir.
-  - `YapiskanNot-1.0.0-x86_64.AppImage`: Çift tıkla çalışır. Eski dağıtımlarda da çalışması için Ubuntu 22.04'te derlenir.
-  - `yapiskan-not@karadagabdi.github.io.zip`: GNOME eklentisi.
+- **Sürüm etiketi:** Her uygulamanın kendi etiketi var: `sticky-notes-v1.0.0`, `habit-tracker-v1.0.0`. Etiket gönderilince GitHub Actions derler ve sürüm sayfasına şunları koyar:
+  - `StickyNotes-1.0.0-Setup.exe`: Inno Setup ile yapılır. Yönetici izni istemez, kullanıcıya kurar; Başlat menüsü kısayolu ve kaldırıcı ekler; "oturum açılınca başlat" seçeneği varsayılan olarak işaretlidir.
+  - `StickyNotes-1.0.0-x86_64.AppImage`: Çift tıkla çalışır. Eski dağıtımlarda da çalışması için Ubuntu 22.04'te derlenir.
+  - `sticky-notes@karadagabdi.github.io.zip`: GNOME eklentisi.
   - Alışkanlık Takibi için aynı üçlü.
 - **Paketleme:** Uygulama PyInstaller ile paketlenir. Python 3.12 ve PySide6 6.8 veya sonrası.
 - **Simgeler:** Basit, kendi çizdiğimiz SVG'ler: sarı not kâğıdı ve yeşil ızgara.
@@ -152,7 +154,16 @@ Widget'taki tablo aynen; farkları aşağıda.
   - Uygulama Wayland ve X11 (XWayland) kipinde açılıp ekran görüntüsüyle denenir.
   - AppImage burada derlenip çalıştırılır.
 - **GitHub Actions'ta:** Windows kurulum dosyası ve AppImage derlenir; derleme sonrası uygulamanın açılıp kapanabildiği kontrol edilir.
-- **Burada denenemeyenler:** Windows'taki gerçek masaüstü davranışı (Win+D, görev çubuğu) ve GNOME eklentisi bu makinede denenemez. Bunları gerçek bir Windows ve gerçek bir Ubuntu/GNOME üzerinde birinin denemesi gerekir. Denenene kadar sürümler "beta" olarak işaretlenir.
+- **Kullanıcının test ortamı yok.** Bu yüzden masaüstü davranışı GitHub Actions'ın gerçek makinelerinde otomatik testlerle denenir (benim kararım):
+  - **Windows (windows-latest):** Uygulama başlatılır, bir not açılır, sonra şunlar denetlenir:
+    - pencerenin görev çubuğu penceresi olmadığı (WS_EX_TOOLWINDOW, sahibi masaüstü),
+    - Win+D ve "tümünü küçült" gönderildikten sonra hâlâ görünür ve küçültülmemiş olduğu,
+    - başka bir pencerenin altında kaldığı (z-sırası).
+
+    Kanıt olarak ekran görüntüsü alınır.
+  - **GNOME (ubuntu-24.04, GNOME 46):** `gnome-shell --headless` ile eklenti etkin bir oturum açılır. Eklentinin yalnızca test kipinde açılan bir D-Bus yöntemi pencere durumunu (en altta, yapışık, pencere listesinde yok, küçültülmemiş) bildirir. Super+D'ye denk gelen küçültme denendikten sonra yeniden kontrol edilir; ekran görüntüsü alınır.
+  - **Daha yeni GNOME sürümleri** CI'da ayrıca denenemezse README'de "denenen sürümler" açıkça yazılır.
+- **"Beta" etiketi:** Sürümler, gerçek kullanıcılardan geri bildirim gelene kadar GitHub'da "beta" (pre-release) olarak işaretlenir.
 
 ## Yapımcıya bırakılanlar
 
