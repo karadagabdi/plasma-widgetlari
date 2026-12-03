@@ -1,0 +1,5 @@
+"""Sticky Notes: notes that stay on the desktop."""
+APP_ID = "io.github.karadagabdi.StickyNotes"
+APP_SLUG = "sticky-notes"
+APP_NAME = "Sticky Notes"
+__version__ = "1.0.0"

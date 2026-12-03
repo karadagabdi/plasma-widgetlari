@@ -1,0 +1,8 @@
+pyproject.toml
+src/karadag_sticky_notes.egg-info/PKG-INFO
+src/karadag_sticky_notes.egg-info/SOURCES.txt
+src/karadag_sticky_notes.egg-info/dependency_links.txt
+src/karadag_sticky_notes.egg-info/entry_points.txt
+src/karadag_sticky_notes.egg-info/requires.txt
+src/karadag_sticky_notes.egg-info/top_level.txt
+src/sticky_notes/__init__.py

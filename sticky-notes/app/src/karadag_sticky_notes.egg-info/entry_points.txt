@@ -1,0 +1,2 @@
+[console_scripts]
+sticky-notes = sticky_notes.__main__:main
