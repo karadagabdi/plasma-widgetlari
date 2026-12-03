@@ -153,3 +153,16 @@ def test_trash_removes_file(qtbot, tmp_path, monkeypatch):
     n.flush()
     n.trash()
     assert gone == [tmp_path / "Sil.md"]
+
+
+def test_unsaved_text_from_state_is_written(qtbot, tmp_path):
+    n = mk(tmp_path, text="Bekleyen")  # keep a reference
+    qtbot.waitUntil(lambda: (tmp_path / "Bekleyen.md").exists())
+    assert n.fileName == "Bekleyen.md"
+
+
+def test_missing_folder_is_created(qtbot, tmp_path):
+    n = mk(tmp_path / "yeni" / "klasör")
+    n.text = "x"
+    n.flush()
+    assert (tmp_path / "yeni" / "klasör" / "x.md").exists()

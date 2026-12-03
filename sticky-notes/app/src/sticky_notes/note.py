@@ -43,6 +43,10 @@ class Note(QObject):
                 self._mtime = r[1]
                 if r[0] != self._st.text:
                     self._st.text = r[0]
+        elif self._st.text.strip():
+            # text that never reached a file (e.g. folder was unreachable)
+            self._dirty = True
+            self._save_timer.start()
 
     # ---- properties -------------------------------------------------------
     def _get_text(self) -> str:
@@ -133,6 +137,7 @@ class Note(QObject):
             return None
 
     def _write_new(self, folder: Path) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
         path = unique_path(folder, name_for(self._st.text, self._untitled))
         self._mtime = write_text(path, self._st.text)
         self._set_file(path.name)
