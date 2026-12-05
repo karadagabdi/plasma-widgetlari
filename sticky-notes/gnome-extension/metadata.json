@@ -1,0 +1,7 @@
+{
+  "uuid": "sticky-notes@karadagabdi.github.io",
+  "name": "Sticky Notes desktop helper",
+  "description": "Keeps the Sticky Notes app on the desktop: notes stay visible when you show the desktop (Super+D) and are never minimized. Needs the Sticky Notes app.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "url": "https://github.com/karadagabdi/plasma-widgetlari"
+}
