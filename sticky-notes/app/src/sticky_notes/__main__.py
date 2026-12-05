@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     desktop.choose_platform()
     QQuickStyle.setStyle("Basic")
     app = QApplication([sys.argv[0]])
+    desktop.choose_graphics()
     app.setApplicationName(APP_SLUG)
     app.setOrganizationName("karadag")
     app.setApplicationDisplayName(t("appName"))

@@ -103,3 +103,39 @@ def test_linux_first_run_enables_autostart(monkeypatch):
     n = FakeNotes(fresh=True)
     desktop.setup_autostart(n)
     assert n.autostart is True and calls == [True]
+
+
+@pytest.fixture
+def restore_graphics_api():
+    from PySide6.QtQuick import QQuickWindow
+    api, backend = QQuickWindow.graphicsApi(), QQuickWindow.sceneGraphBackend()
+    yield
+    QQuickWindow.setGraphicsApi(api)
+    QQuickWindow.setSceneGraphBackend(backend)
+
+
+def test_choose_graphics_falls_back_to_software_without_opengl(qapp, monkeypatch, restore_graphics_api):
+    from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
+    monkeypatch.setattr(sys, "platform", "linux")
+    desktop.choose_graphics(env={}, gl_ok=lambda: False)
+    assert QQuickWindow.sceneGraphBackend() == "software"
+
+
+def test_choose_graphics_keeps_opengl_when_it_works(qapp, monkeypatch, restore_graphics_api):
+    from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
+    monkeypatch.setattr(sys, "platform", "linux")
+    QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.OpenGL)
+    desktop.choose_graphics(env={}, gl_ok=lambda: True)
+    assert QQuickWindow.sceneGraphBackend() != "software"
+
+
+def test_choose_graphics_respects_user_backend(qapp, monkeypatch, restore_graphics_api):
+    from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
+    monkeypatch.setattr(sys, "platform", "linux")
+    QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.OpenGL)
+    desktop.choose_graphics(env={"QT_QUICK_BACKEND": "rhi"}, gl_ok=lambda: False)
+    assert QQuickWindow.sceneGraphBackend() != "software"
+
+
+def test_opengl_probe_returns_bool(qapp):
+    assert isinstance(desktop.opengl_works(), bool)

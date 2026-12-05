@@ -30,6 +30,30 @@ def choose_platform(env=os.environ) -> None:
         env["QT_QPA_PLATFORM"] = "xcb;wayland"   # falls back to Wayland if X11 fails
 
 
+def opengl_works() -> bool:
+    """Can Qt Quick draw with OpenGL here? (Not on some VMs and headless X servers.)"""
+    from PySide6.QtGui import QOffscreenSurface, QOpenGLContext
+    ctx = QOpenGLContext()
+    if not ctx.create():
+        return False
+    surface = QOffscreenSurface()
+    surface.create()
+    ok = surface.isValid() and ctx.makeCurrent(surface)
+    if ok:
+        ctx.doneCurrent()
+    return bool(ok)
+
+
+def choose_graphics(env=os.environ, gl_ok=opengl_works) -> None:
+    """Call after the QApplication exists: draw in software when OpenGL is missing,
+    instead of aborting with "Could not initialize GLX"."""
+    if not sys.platform.startswith("linux") or env.get("QT_QUICK_BACKEND"):
+        return
+    if not gl_ok():
+        from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
+        QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.Software)
+
+
 def pin(window: QWindow) -> None:
     """Called once the table window is shown."""
     if sys.platform == "win32":
@@ -49,7 +73,8 @@ def is_gnome() -> bool:
 def gnome_extension_state(uuid: str):
     """1 = enabled. None when GNOME Shell does not answer or the extension is missing."""
     from PySide6.QtDBus import QDBusConnection, QDBusInterface
-    iface = QDBusInterface("org.gnome.Shell.Extensions", "/org/gnome/Shell/Extensions",
+    # ask the shell itself; the separate org.gnome.Shell.Extensions service is not always installed
+    iface = QDBusInterface("org.gnome.Shell", "/org/gnome/Shell",
                            "org.gnome.Shell.Extensions", QDBusConnection.sessionBus())
     if not iface.isValid():
         return None
