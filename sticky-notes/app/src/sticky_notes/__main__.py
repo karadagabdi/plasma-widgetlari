@@ -1,4 +1,4 @@
-"""Entry point: sticky-notes [--gnome-managed]"""
+"""Entry point: sticky-notes [--version]"""
 import sys
 
 from PySide6.QtGui import QIcon
@@ -18,8 +18,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--version" in args:
         print(__version__)
         return 0
-    managed = "--gnome-managed" in args
-
+    desktop.choose_platform()
     QQuickStyle.setStyle("Basic")
     app = QApplication([sys.argv[0]])
     app.setApplicationName(APP_SLUG)
@@ -34,14 +33,11 @@ def main(argv: list[str] | None = None) -> int:
     if not single.is_primary():
         single.send(["new"])
         return 0
-    if not desktop.prepare(managed, args):
-        return 0
-
     notes = Notes(paths.config_dir() / "state.json", t("untitled"))
     ui = Ui(notes, gnome_notice=desktop.needs_gnome_notice() and not notes.gnomeNoticeShown)
     tray = make_tray(app, notes, ui)  # noqa: F841  (kept alive)
     single.received.connect(lambda a: "new" in a and new_note_near_last(notes))
-    desktop.setup_autostart(notes, managed)
+    desktop.setup_autostart(notes)
     app.aboutToQuit.connect(notes.saveNow)
     app.aboutToQuit.connect(ui.shutdown)
     return app.exec()
