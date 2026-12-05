@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Habit Tracker
+Name[tr]=Alışkanlık Takibi
+Comment=Habit table that stays on your desktop
+Comment[tr]=Masaüstüne yapışık duran alışkanlık tablosu
+Exec=HabitTracker
+Icon=io.github.karadagabdi.HabitTracker
+Categories=Utility;
+Terminal=false
+StartupWMClass=habit-tracker

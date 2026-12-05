@@ -1,0 +1,7 @@
+{
+  "uuid": "habit-tracker@karadagabdi.github.io",
+  "name": "Habit Tracker desktop helper",
+  "description": "Keeps the Habit Tracker app on the desktop: the habit table stays visible when you show the desktop (Super+D) and is never minimized. Needs the Habit Tracker app.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "url": "https://github.com/karadagabdi/plasma-widgetlari"
+}

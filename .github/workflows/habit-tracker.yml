@@ -1,0 +1,133 @@
+name: Habit Tracker
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["habit-tracker/app/**", "habit-tracker/gnome-extension/**", ".github/workflows/habit-tracker.yml"]
+    tags: ["habit-tracker-v*"]
+  pull_request:
+    paths: ["habit-tracker/app/**", "habit-tracker/gnome-extension/**", ".github/workflows/habit-tracker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  QT_LINUX_DEPS: >-
+    libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libfontconfig1 libdbus-1-3
+    libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0
+    libxcb-render-util0 libxcb-image0 libxcb-randr0 libxcb-xfixes0
+
+defaults:
+  run:
+    working-directory: habit-tracker/app
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $QT_LINUX_DEPS
+      - run: pip install -e ".[dev]"
+      - run: pytest -v
+        env: { QT_QPA_PLATFORM: offscreen }
+      - if: runner.os == 'Linux'
+        run: bash ../gnome-extension/tests/check.sh
+
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: sudo apt-get update && sudo apt-get install -y $QT_LINUX_DEPS
+      - run: pip install . pyinstaller
+      - run: PYTHON=python bash packaging/linux/build-appimage.sh
+      - name: Smoke test
+        run: ./dist/HabitTracker-*-x86_64.AppImage --appimage-extract-and-run --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: habit-tracker/app/dist/*.AppImage
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install . pyinstaller
+      - run: python packaging/make_icons.py
+      - run: python -m PyInstaller --noconfirm --clean --distpath build/pyinstaller --workpath build/work packaging/habit-tracker.spec
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=$version" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Desktop behaviour test (Win+D, Win+M, taskbar, z-order)
+        run: python tests_desktop/windows_pin_test.py build/pyinstaller/HabitTracker/HabitTracker.exe desktop-test
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-desktop-test
+          path: habit-tracker/app/desktop-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: habit-tracker/app/dist/*.exe
+
+  gnome-test:
+    needs: build-linux
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: linux, path: habit-tracker/app/dist }
+      - run: sudo apt-get update && sudo apt-get install -y gnome-shell xwayland dbus-x11 x11-apps $QT_LINUX_DEPS
+      - run: chmod +x dist/*.AppImage && bash tests_desktop/gnome_pin_test.sh dist/HabitTracker-*-x86_64.AppImage gnome-test
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gnome-desktop-test
+          path: habit-tracker/app/gnome-test
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/habit-tracker-v')
+    needs: [test, build-linux, build-windows, gnome-test]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - name: Publish pre-release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=${GITHUB_REF_NAME}
+          VERSION=${TAG#habit-tracker-v}
+          grep -q "^version = \"$VERSION\"" habit-tracker/app/pyproject.toml || { echo "tag does not match pyproject version"; exit 1; }
+          UUID=habit-tracker@karadagabdi.github.io
+          (cd habit-tracker/gnome-extension && zip -j "$GITHUB_WORKSPACE/$UUID.zip" metadata.json extension.js)
+          cat > notes.md <<NOTES
+          **Habit Tracker $VERSION (beta)** — a habit table that stays on your desktop.
+
+          - **Windows 10/11:** download \`HabitTracker-$VERSION-Setup.exe\` and run it. Windows may say "Windows protected your PC": click **More info → Run anyway** (the app is not code-signed).
+          - **Linux:** download \`HabitTracker-$VERSION-x86_64.AppImage\`, make it executable and double-click it.
+          - **GNOME (Ubuntu):** also install \`$UUID.zip\` so the table stays on the desktop with Super+D.
+
+          Steps in English and Turkish: https://github.com/${GITHUB_REPOSITORY}/tree/main/habit-tracker#readme
+          NOTES
+          gh release create "$TAG" --prerelease --title "Habit Tracker $VERSION (beta)" --notes-file notes.md \
+            artifacts/windows/*.exe artifacts/linux/*.AppImage "$UUID.zip"
