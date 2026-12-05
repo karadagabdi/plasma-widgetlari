@@ -25,3 +25,4 @@ sticky_notes = ["qml/*.qml", "icons/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 qt_api = "pyside6"
+addopts = "--no-qt-log"
