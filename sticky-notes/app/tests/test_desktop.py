@@ -70,3 +70,36 @@ def test_win32_windowpos_forced_to_bottom():
     after, flags = w32.keep_bottom(insert_after=0, flags=w32.SWP_NOZORDER | w32.SWP_NOMOVE)
     assert after == w32.HWND_BOTTOM
     assert not flags & w32.SWP_NOZORDER and flags & w32.SWP_NOMOVE
+
+
+class FakeNotes:
+    def __init__(self, fresh, autostart=True):
+        from PySide6.QtCore import QObject, Signal
+
+        class S(QObject):
+            autostartChanged = Signal()
+        self._s = S()
+        self.autostartChanged = self._s.autostartChanged
+        self.isFresh = fresh
+        self.autostart = autostart
+
+
+def test_windows_first_run_takes_installer_choice(monkeypatch):
+    from sticky_notes import autostart
+    monkeypatch.setattr(sys, "platform", "win32")
+    calls = []
+    monkeypatch.setattr(autostart, "is_enabled", lambda: False)
+    monkeypatch.setattr(autostart, "set_enabled", calls.append)
+    n = FakeNotes(fresh=True)
+    desktop.setup_autostart(n)
+    assert n.autostart is False and calls == [False]
+
+
+def test_linux_first_run_enables_autostart(monkeypatch):
+    from sticky_notes import autostart
+    monkeypatch.setattr(sys, "platform", "linux")
+    calls = []
+    monkeypatch.setattr(autostart, "set_enabled", calls.append)
+    n = FakeNotes(fresh=True)
+    desktop.setup_autostart(n)
+    assert n.autostart is True and calls == [True]

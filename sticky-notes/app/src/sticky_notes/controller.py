@@ -18,6 +18,7 @@ class Notes(QObject):
         super().__init__(parent)
         self._path = Path(state_path)
         self._untitled = untitled
+        self._fresh = not self._path.exists()
         self._st: AppState = state.load(self._path)
         self._state_timer = QTimer(self)
         self._state_timer.setSingleShot(True)
@@ -64,6 +65,11 @@ class Notes(QObject):
         self.saveNow()
 
     notesDir = Property(str, _get_dir, _set_dir, notify=notesDirChanged)
+
+    @Property(bool, constant=True)
+    def isFresh(self) -> bool:
+        """True on the very first run (no state.json yet)."""
+        return self._fresh
 
     @Property(str, notify=notesDirChanged)
     def effectiveNotesDir(self) -> str:

@@ -107,3 +107,10 @@ def test_autostart_and_notice_persist(qtbot, tmp_path):
     ns.saveNow()
     st = load(tmp_path / "state.json")
     assert st.autostart is False and st.gnome_notice_shown is True
+
+
+def test_is_fresh_only_without_state(qtbot, tmp_path):
+    ns = mk(tmp_path)
+    assert ns.isFresh
+    ns.saveNow()
+    assert not mk(tmp_path).isFresh

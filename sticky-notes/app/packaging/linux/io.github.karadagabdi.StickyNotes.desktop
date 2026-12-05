@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sticky Notes
+Name[tr]=Yapışkan Not
+Comment=Sticky notes that stay on your desktop
+Comment[tr]=Masaüstüne yapışık duran notlar
+Exec=StickyNotes
+Icon=io.github.karadagabdi.StickyNotes
+Categories=Utility;
+Terminal=false
+StartupWMClass=sticky-notes

@@ -69,6 +69,13 @@ def needs_gnome_notice() -> bool:
 def setup_autostart(notes) -> None:
     from .. import autostart
 
+    if sys.platform == "win32" and notes.isFresh:
+        # the installer's "start at login" checkbox decides on Windows
+        try:
+            notes.autostart = autostart.is_enabled()
+        except OSError:
+            pass
+
     def apply():
         try:
             autostart.set_enabled(notes.autostart)
