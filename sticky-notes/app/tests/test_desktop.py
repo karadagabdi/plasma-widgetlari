@@ -10,7 +10,10 @@ from sticky_notes.desktop import win32 as w32
 def test_flags_linux(monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
     f = desktop.window_flags()
-    assert f & Qt.WindowStaysOnBottomHint and f & Qt.FramelessWindowHint and f & Qt.Tool
+    assert f & Qt.WindowStaysOnBottomHint and f & Qt.FramelessWindowHint
+    # Mutter lifts "utility" (Qt.Tool) windows to the layer of the app's other
+    # windows, ignoring keep-below; the taskbar is skipped through EWMH instead
+    assert (f & Qt.WindowType_Mask) == Qt.Window
 
 
 def test_flags_windows(monkeypatch):
@@ -176,3 +179,20 @@ def test_gnome_extension_state_without_gdbus(monkeypatch):
         raise FileNotFoundError("gdbus")
     monkeypatch.setattr(desktop.subprocess, "run", boom)
     assert desktop.gnome_extension_state("x@y") is None
+
+
+def test_system_tool_env_restores_library_path_when_frozen(monkeypatch):
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    env = desktop.system_tool_env({"LD_LIBRARY_PATH": "/tmp/_MEI1", "LD_LIBRARY_PATH_ORIG": "/opt/lib", "A": "1"})
+    assert env["LD_LIBRARY_PATH"] == "/opt/lib" and env["A"] == "1"
+
+
+def test_system_tool_env_drops_bundle_path_when_frozen(monkeypatch):
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    env = desktop.system_tool_env({"LD_LIBRARY_PATH": "/tmp/_MEI1"})
+    assert "LD_LIBRARY_PATH" not in env
+
+
+def test_system_tool_env_untouched_from_source(monkeypatch):
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    assert desktop.system_tool_env({"LD_LIBRARY_PATH": "/x"}) == {"LD_LIBRARY_PATH": "/x"}

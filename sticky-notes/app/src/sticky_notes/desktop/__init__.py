@@ -20,10 +20,11 @@ GNOME_UUID = f"{APP_SLUG}@karadagabdi.github.io"
 
 
 def window_flags() -> Qt.WindowType:
-    flags = Qt.FramelessWindowHint | Qt.Tool
-    if sys.platform != "win32":
-        flags |= Qt.WindowStaysOnBottomHint
-    return flags
+    if sys.platform == "win32":
+        return Qt.FramelessWindowHint | Qt.Tool
+    # Not Qt.Tool on Linux: Mutter lifts "utility" windows to the layer of the
+    # app's other windows and ignores keep-below. x11.pin() skips the taskbar.
+    return Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnBottomHint
 
 
 def choose_platform(env=os.environ) -> None:
@@ -114,6 +115,19 @@ def is_gnome() -> bool:
     return "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
 
 
+def system_tool_env(env=None) -> dict:
+    """Environment for running system programs (gdbus) from the packaged app:
+    without the bundled libraries PyInstaller puts on LD_LIBRARY_PATH."""
+    env = dict(os.environ if env is None else env)
+    if getattr(sys, "frozen", False):
+        orig = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        if orig is not None:
+            env["LD_LIBRARY_PATH"] = orig
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+    return env
+
+
 def parse_extension_state(gdbus_output: str):
     """The 'state' value from `gdbus call ... GetExtensionInfo` output, or None."""
     m = re.search(r"'state': <(\d+)(?:\.\d+)?>", gdbus_output)
@@ -129,10 +143,14 @@ def gnome_extension_state(uuid: str):
            "--object-path", "/org/gnome/Shell",
            "--method", "org.gnome.Shell.Extensions.GetExtensionInfo", uuid]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=5,
+                             env=system_tool_env()).stdout
     except (OSError, subprocess.SubprocessError):
         return None
-    return parse_extension_state(out)
+    state = parse_extension_state(out)
+    if state != 1 and sys.stderr:
+        print(f"GNOME extension {uuid}: state {state}", file=sys.stderr)
+    return state
 
 
 def needs_gnome_notice() -> bool:
