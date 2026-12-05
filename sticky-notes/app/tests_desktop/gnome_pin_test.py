@@ -42,7 +42,7 @@ def others(s):
 def shot(name):
     try:
         call("Screenshot", f"{OUT}/{name}.png")
-        time.sleep(1)
+        time.sleep(2)
     except subprocess.CalledProcessError as e:
         print("screenshot failed:", e.stderr)
 

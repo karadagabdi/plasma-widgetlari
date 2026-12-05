@@ -159,15 +159,20 @@ export default class HabitTrackerHelper extends Extension {
                         a.meta_window.minimize();
             },
             Screenshot: path => {
-                const stream = Gio.File.new_for_path(path)
-                    .replace(null, false, Gio.FileCreateFlags.NONE, null);
-                new Shell.Screenshot().screenshot(false, stream, (obj, res) => {
-                    try {
-                        obj.screenshot_finish(res);
-                    } catch (e) {
-                        logError(e, 'test screenshot');
-                    }
-                    stream.close(null);
+                // GNOME opens the overview at login; the desktop is what we check
+                Main.overview.hide();
+                GLib.timeout_add(GLib.PRIORITY_DEFAULT, 800, () => {
+                    const stream = Gio.File.new_for_path(path)
+                        .replace(null, false, Gio.FileCreateFlags.NONE, null);
+                    new Shell.Screenshot().screenshot(false, stream, (obj, res) => {
+                        try {
+                            obj.screenshot_finish(res);
+                        } catch (e) {
+                            logError(e, 'test screenshot');
+                        }
+                        stream.close(null);
+                    });
+                    return GLib.SOURCE_REMOVE;
                 });
             },
         };
