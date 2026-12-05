@@ -1,0 +1,104 @@
+"""Keeping the habit table stuck to the desktop on each platform.
+
+- Windows: owned by the desktop window and kept at the bottom (win32.py).
+- Linux: runs on X11/XWayland so saved positions work everywhere, and asks
+  the window manager for below / sticky / no taskbar (x11.py). On GNOME the
+  helper extension also undoes "hide all windows" (Super+D).
+"""
+import os
+import sys
+
+from PySide6.QtCore import Property, QObject, QRect, Qt, QTimer, Slot
+from PySide6.QtGui import QGuiApplication, QWindow
+
+from .. import APP_SLUG
+from ..geometry import fit_to_screens
+
+GNOME_UUID = f"{APP_SLUG}@karadagabdi.github.io"
+
+
+def window_flags() -> Qt.WindowType:
+    flags = Qt.FramelessWindowHint | Qt.Tool
+    if sys.platform != "win32":
+        flags |= Qt.WindowStaysOnBottomHint
+    return flags
+
+
+def choose_platform(env=os.environ) -> None:
+    """Prefer XWayland on Linux: native Wayland lets no app place or pin its windows."""
+    if sys.platform.startswith("linux") and env.get("DISPLAY") and "QT_QPA_PLATFORM" not in env:
+        env["QT_QPA_PLATFORM"] = "xcb"
+
+
+def pin(window: QWindow) -> None:
+    """Called once the table window is shown."""
+    if sys.platform == "win32":
+        from . import win32
+        win32.pin(int(window.winId()))
+    elif QGuiApplication.platformName() == "xcb":
+        from . import x11
+        wid = int(window.winId())
+        x11.pin(wid)
+        QTimer.singleShot(300, lambda: x11.pin(wid))   # after the window manager mapped it
+
+
+def is_gnome() -> bool:
+    return "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
+
+
+def gnome_extension_state(uuid: str):
+    """1 = enabled. None when GNOME Shell does not answer or the extension is missing."""
+    from PySide6.QtDBus import QDBusConnection, QDBusInterface
+    iface = QDBusInterface("org.gnome.Shell.Extensions", "/org/gnome/Shell/Extensions",
+                           "org.gnome.Shell.Extensions", QDBusConnection.sessionBus())
+    if not iface.isValid():
+        return None
+    reply = iface.call("GetExtensionInfo", uuid)
+    args = reply.arguments()
+    if not args or not isinstance(args[0], dict) or "state" not in args[0]:
+        return None
+    return int(args[0]["state"])
+
+
+def needs_gnome_notice() -> bool:
+    if sys.platform == "win32" or not is_gnome():
+        return False
+    return gnome_extension_state(GNOME_UUID) != 1
+
+
+def setup_autostart(board) -> None:
+    from .. import autostart
+
+    if sys.platform == "win32" and board.isFresh:
+        # the installer's "start at login" checkbox decides on Windows
+        try:
+            board.autostart = autostart.is_enabled()
+        except OSError:
+            pass
+
+    def apply():
+        try:
+            autostart.set_enabled(board.autostart)
+        except OSError:
+            pass
+    apply()
+    board.autostartChanged.connect(apply)
+
+
+class DesktopBridge(QObject):
+    """What QML needs from this module."""
+
+    @Property(int, constant=True)
+    def windowFlags(self) -> int:
+        f = window_flags()
+        return int(getattr(f, "value", f))
+
+    @Slot(QObject)
+    def pin(self, window) -> None:
+        pin(window)
+
+    @Slot(int, int, int, int, result=QRect)
+    def fit(self, x: int, y: int, w: int, h: int) -> QRect:
+        screens = [s.availableGeometry() for s in QGuiApplication.screens()]
+        r = fit_to_screens((x, y, w, h), [(g.x(), g.y(), g.width(), g.height()) for g in screens])
+        return QRect(*r)

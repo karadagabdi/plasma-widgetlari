@@ -1,0 +1,5 @@
+"""Habit Tracker: a habit table that stays on the desktop."""
+APP_ID = "io.github.karadagabdi.HabitTracker"
+APP_SLUG = "habit-tracker"
+APP_NAME = "Habit Tracker"
+__version__ = "1.0.0"
