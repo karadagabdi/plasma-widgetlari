@@ -30,18 +30,60 @@ def choose_platform(env=os.environ) -> None:
         env["QT_QPA_PLATFORM"] = "xcb;wayland"   # falls back to Wayland if X11 fails
 
 
+def glx_works(display=None) -> bool:
+    """Does the X server offer a GLX config Qt can draw a window with?
+
+    Asked through libGL directly: when the answer is no, Qt itself aborts the
+    whole app ("Could not initialize GLX") as soon as it tries."""
+    import ctypes
+    import ctypes.util
+    try:
+        x11 = ctypes.CDLL(ctypes.util.find_library("X11") or "libX11.so.6")
+        gl = ctypes.CDLL(ctypes.util.find_library("GL") or "libGL.so.1")
+    except OSError:
+        return False
+    x11.XOpenDisplay.restype = ctypes.c_void_p
+    x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
+    x11.XDefaultScreen.argtypes = [ctypes.c_void_p]
+    x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
+    x11.XFree.argtypes = [ctypes.c_void_p]
+    gl.glXQueryExtension.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int)]
+    gl.glXChooseFBConfig.restype = ctypes.POINTER(ctypes.c_void_p)
+    gl.glXChooseFBConfig.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_int),
+                                     ctypes.POINTER(ctypes.c_int)]
+    gl.glXGetVisualFromFBConfig.restype = ctypes.c_void_p
+    gl.glXGetVisualFromFBConfig.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    dpy = x11.XOpenDisplay(display.encode() if display else None)
+    if not dpy:
+        return False
+    try:
+        dummy = ctypes.c_int()
+        if not gl.glXQueryExtension(dpy, ctypes.byref(dummy), ctypes.byref(dummy)):
+            return False
+        # GLX_DRAWABLE_TYPE=WINDOW, GLX_RENDER_TYPE=RGBA, red/green/blue >= 1
+        attrs = (ctypes.c_int * 11)(0x8010, 1, 0x8011, 1, 8, 1, 9, 1, 10, 1, 0)
+        count = ctypes.c_int(0)
+        configs = gl.glXChooseFBConfig(dpy, x11.XDefaultScreen(dpy), attrs, ctypes.byref(count))
+        if not configs:
+            return False
+        try:
+            for i in range(count.value):
+                visual = gl.glXGetVisualFromFBConfig(dpy, configs[i])
+                if visual:
+                    x11.XFree(visual)
+                    return True
+            return False
+        finally:
+            x11.XFree(configs)
+    finally:
+        x11.XCloseDisplay(dpy)
+
+
 def opengl_works() -> bool:
     """Can Qt Quick draw with OpenGL here? (Not on some VMs and headless X servers.)"""
-    from PySide6.QtGui import QOffscreenSurface, QOpenGLContext
-    ctx = QOpenGLContext()
-    if not ctx.create():
-        return False
-    surface = QOffscreenSurface()
-    surface.create()
-    ok = surface.isValid() and ctx.makeCurrent(surface)
-    if ok:
-        ctx.doneCurrent()
-    return bool(ok)
+    if QGuiApplication.platformName() != "xcb":
+        return True   # Windows and Wayland pick their own working backend
+    return glx_works()
 
 
 def choose_graphics(env=os.environ, gl_ok=opengl_works) -> None:

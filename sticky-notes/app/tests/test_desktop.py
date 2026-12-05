@@ -139,3 +139,19 @@ def test_choose_graphics_respects_user_backend(qapp, monkeypatch, restore_graphi
 
 def test_opengl_probe_returns_bool(qapp):
     assert isinstance(desktop.opengl_works(), bool)
+
+
+def test_glx_check_without_display_is_false():
+    assert desktop.glx_works(":4242") is False
+
+
+def test_opengl_probe_skips_glx_off_xcb(qapp, monkeypatch):
+    monkeypatch.setattr(desktop, "glx_works", lambda display=None: pytest.fail("GLX probed"))
+    monkeypatch.setattr(desktop.QGuiApplication, "platformName", staticmethod(lambda: "wayland"))
+    assert desktop.opengl_works() is True
+
+
+def test_opengl_probe_uses_glx_on_xcb(qapp, monkeypatch):
+    monkeypatch.setattr(desktop, "glx_works", lambda display=None: False)
+    monkeypatch.setattr(desktop.QGuiApplication, "platformName", staticmethod(lambda: "xcb"))
+    assert desktop.opengl_works() is False
