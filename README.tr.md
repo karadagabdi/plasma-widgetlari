@@ -1,23 +1,38 @@
-# Plasma Widget'ları
+# Yapışkan Notlar ve Alışkanlık Takibi
 
 [English](README.md) · **Türkçe**
 
-KDE Plasma 6 için iki masaüstü widget'ı. İkisi de doğrudan masaüstünde durur: "Masaüstünü göster"e basınca kapanmaz, duvar kâğıdının bir parçası gibi pencerelerin arkasında kalır.
+Masaüstünde, pencerelerin arkasında, duvar kâğıdının bir parçası gibi duran iki küçük araç. "Masaüstünü göster"e bastığında da yerlerinde kalırlar.
 
-| Widget | Ne yapar |
-|---|---|
-| [**Yapışkan Not**](sticky-notes/) | Plasma'nın düzenleme kipine girmeden anında taşınabilen, boyutlandırılabilen ve çoğaltılabilen not |
-| [**Alışkanlık Takibi**](habit-tracker/) | Günlük alışkanlıklarını masaüstünde işaretle. Tek başına çalışır; istersen [Obsidian](https://obsidian.md) ile eşitlenir |
+| | Ne yapar | Windows ve Linux uygulaması | KDE Plasma 6 widget'ı |
+|---|---|---|---|
+| [**Yapışkan Notlar**](sticky-notes/) | Masaüstünde anında taşınabilen, boyutlandırılabilen ve çoğaltılabilen notlar | ✔ | ✔ |
+| [**Alışkanlık Takibi**](habit-tracker/) | Günlük alışkanlıklarını işaretle; istersen [Obsidian](https://obsidian.md) ile eşitlenir | ✔ | ✔ |
 
-Widget'lar sistem dilini kullanır: sistem Türkçeyse Türkçe, değilse İngilizce görünür.
+İkisi de sistem dilini kullanır: sistem Türkçeyse Türkçe, değilse İngilizce görünür.
 
-## Gereksinimler
+## Windows ve Linux uygulamaları (beta)
+
+[**Releases sayfasından**](https://github.com/karadagabdi/plasma-widgetlari/releases) indir:
+
+- **Windows 10/11:** `…-Setup.exe` kurulum dosyası
+- **Linux:** `…-x86_64.AppImage` (GNOME/Ubuntu'da ayrıca küçük yardımcı eklenti `….zip`)
+
+Adım adım kurulum ve kullanım: [Yapışkan Notlar](sticky-notes/README.md#türkçe) · [Alışkanlık Takibi](habit-tracker/README.md#türkçe)
+
+KDE Plasma'da bunun yerine aşağıdaki widget'ları kullan: Plasma'nın "Masaüstünü göster"i uygulamaları gizler, widget'ları gizlemez.
+
+<a id="plasma-widgetları"></a>
+
+## Plasma widget'ları
+
+### Gereksinimler
 
 - KDE Plasma 6 (6.3 ve Wayland üzerinde denendi)
 - `kpackagetool6` (Plasma ile gelir)
 - Alışkanlık Takibi için `python3`
 
-## Kurulum
+### Kurulum
 
 ```bash
 git clone https://github.com/karadagabdi/plasma-widgetlari.git
@@ -27,7 +42,7 @@ cd plasma-widgetlari
 
 Sonra masaüstüne sağ tıkla → **Widget Ekle…** → "Yapışkan Not" ya da "Alışkanlık Takibi".
 
-Yalnızca birini kurmak için: `./install.sh sticky-notes` ya da `./install.sh habit-tracker`
+Yalnızca birini kurmak için: `./install.sh sticky-notes` ya da `./install.sh habit-tracker` (her biri `<klasör>/plasma-widget` içindeki widget'ı kurar)
 
 Güncelledikten sonra yeni sürümün yüklenmesi için Plasma'yı yeniden başlat:
 
@@ -44,7 +59,7 @@ kpackagetool6 -t Plasma/Applet -r org.karadag.aliskanlik
 
 ---
 
-## Yapışkan Not
+## Yapışkan Not widget'ı
 
 Her şey notun kendi üzerinden yapılır, düzenleme kipine gerek yok:
 
@@ -69,7 +84,7 @@ Not varsayılan olarak Plasma'nın widget ayarlarında saklanır. Markdown dosya
 - Çoğaltılan notlar aynı klasörü kullanır ve her biri kendi dosyasını alır.
 - Notu silince dosyası kasanın `.trash` klasörüne (kasa dışındaysa sistem çöp kutusuna) gider.
 
-## Alışkanlık Takibi
+## Alışkanlık Takibi widget'ı
 
 ### Kurar kurmaz çalışır
 

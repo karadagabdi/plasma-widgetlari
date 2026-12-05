@@ -1,23 +1,38 @@
-# Plasma Widgets
+# Sticky Notes & Habit Tracker
 
 **English** · [Türkçe](README.tr.md)
 
-Two desktop widgets for KDE Plasma 6. Both live on the desktop itself: they stay in place when you press "Show Desktop", behind your windows, like part of the wallpaper.
+Two small tools that live on your desktop, behind your windows, like part of the wallpaper. Press "Show Desktop" and they are still there.
 
-| Widget | What it does |
-|---|---|
-| [**Sticky Note**](sticky-notes/) | A note you can move, resize and duplicate instantly, without entering Plasma's edit mode |
-| [**Habit Tracker**](habit-tracker/) | Tick off daily habits on your desktop. Works on its own; can optionally sync with [Obsidian](https://obsidian.md) |
+| | What it does | Windows & Linux app | KDE Plasma 6 widget |
+|---|---|---|---|
+| [**Sticky Notes**](sticky-notes/) | Notes you can move, resize and duplicate right on the desktop | ✔ | ✔ |
+| [**Habit Tracker**](habit-tracker/) | Tick off daily habits; optionally syncs with [Obsidian](https://obsidian.md) | ✔ | ✔ |
 
-The widgets follow your system language: Turkish on a Turkish system, English otherwise.
+Both follow your system language: Turkish on a Turkish system, English otherwise.
 
-## Requirements
+## Apps for Windows and Linux (beta)
+
+Download them from the [**Releases page**](https://github.com/karadagabdi/plasma-widgetlari/releases):
+
+- **Windows 10/11:** the `…-Setup.exe` installer
+- **Linux:** the `…-x86_64.AppImage` (on GNOME/Ubuntu also the small helper extension `….zip`)
+
+Step-by-step install and usage: [Sticky Notes](sticky-notes/README.md) · [Habit Tracker](habit-tracker/README.md)
+
+On KDE Plasma, use the widgets below instead: Plasma's "Show Desktop" hides apps, but not widgets.
+
+<a id="plasma-widgets"></a>
+
+## Plasma widgets
+
+### Requirements
 
 - KDE Plasma 6 (tested on 6.3, Wayland)
 - `kpackagetool6` (ships with Plasma)
 - `python3` for the Habit Tracker
 
-## Install
+### Install
 
 ```bash
 git clone https://github.com/karadagabdi/plasma-widgetlari.git
@@ -27,7 +42,7 @@ cd plasma-widgetlari
 
 Then right-click the desktop → **Add Widgets…** → "Sticky Note" or "Habit Tracker".
 
-To install only one: `./install.sh sticky-notes` or `./install.sh habit-tracker`
+To install only one: `./install.sh sticky-notes` or `./install.sh habit-tracker` (each installs the widget in `<folder>/plasma-widget`)
 
 After updating, restart Plasma to load the new version:
 
@@ -44,7 +59,7 @@ kpackagetool6 -t Plasma/Applet -r org.karadag.aliskanlik
 
 ---
 
-## Sticky Note
+## Sticky Note widget
 
 Everything is done on the note itself, no edit mode needed:
 
@@ -69,7 +84,7 @@ By default a note is stored in Plasma's widget settings. To keep it as a Markdow
 - Duplicated notes use the same folder and get their own file.
 - Deleting the note moves its file to the vault's `.trash` folder (or the desktop trash outside a vault).
 
-## Habit Tracker
+## Habit Tracker widget
 
 ### Works out of the box
 
