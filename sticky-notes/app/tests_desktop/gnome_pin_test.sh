@@ -38,5 +38,11 @@ export XDG_CURRENT_DESKTOP=GNOME
 CFG=$(mktemp -d)
 XDG_CONFIG_HOME=$CFG/config XDG_DATA_HOME=$CFG/data "$APPIMAGE" --appimage-extract-and-run > "$OUT/app.log" 2>&1 &
 xeyes > /dev/null 2>&1 &
-python3 "$HERE/gnome_pin_test.py" "$OUT"
+python3 "$HERE/gnome_pin_test.py" "$OUT" || {
+  echo "--- X11 window states"
+  for w in $(xprop -root _NET_CLIENT_LIST | grep -o "0x[0-9a-f]*"); do
+    xprop -id "$w" WM_CLASS _NET_WM_STATE _NET_WM_WINDOW_TYPE _NET_WM_DESKTOP 2>&1
+  done
+  exit 1
+}
 ' bash "$APPIMAGE" "$OUT" "$UUID" "$HERE"

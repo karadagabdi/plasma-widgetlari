@@ -155,3 +155,24 @@ def test_opengl_probe_uses_glx_on_xcb(qapp, monkeypatch):
     monkeypatch.setattr(desktop, "glx_works", lambda display=None: False)
     monkeypatch.setattr(desktop.QGuiApplication, "platformName", staticmethod(lambda: "xcb"))
     assert desktop.opengl_works() is False
+
+
+GDBUS_INFO = ("({'uuid': <'habit-tracker@karadagabdi.github.io'>, 'name': <'Habit Tracker'>, "
+              "'type': <2.0>, 'state': <1.0>, 'enabled': <true>, 'path': <'/home/u/x'>},)")
+
+
+@pytest.mark.parametrize("out,expected", [
+    (GDBUS_INFO, 1),
+    (GDBUS_INFO.replace("'state': <1.0>", "'state': <2.0>"), 2),
+    ("(@a{sv} {},)", None),          # extension not installed
+    ("", None),
+])
+def test_parse_extension_state(out, expected):
+    assert desktop.parse_extension_state(out) == expected
+
+
+def test_gnome_extension_state_without_gdbus(monkeypatch):
+    def boom(*a, **k):
+        raise FileNotFoundError("gdbus")
+    monkeypatch.setattr(desktop.subprocess, "run", boom)
+    assert desktop.gnome_extension_state("x@y") is None

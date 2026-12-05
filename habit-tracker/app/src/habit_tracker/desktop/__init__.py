@@ -6,6 +6,8 @@
   helper extension also undoes "hide all windows" (Super+D).
 """
 import os
+import re
+import subprocess
 import sys
 
 from PySide6.QtCore import Property, QObject, QRect, Qt, QTimer, Slot
@@ -112,19 +114,25 @@ def is_gnome() -> bool:
     return "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
 
 
+def parse_extension_state(gdbus_output: str):
+    """The 'state' value from `gdbus call ... GetExtensionInfo` output, or None."""
+    m = re.search(r"'state': <(\d+)(?:\.\d+)?>", gdbus_output)
+    return int(m.group(1)) if m else None
+
+
 def gnome_extension_state(uuid: str):
-    """1 = enabled. None when GNOME Shell does not answer or the extension is missing."""
-    from PySide6.QtDBus import QDBusConnection, QDBusInterface
-    # ask the shell itself; the separate org.gnome.Shell.Extensions service is not always installed
-    iface = QDBusInterface("org.gnome.Shell", "/org/gnome/Shell",
-                           "org.gnome.Shell.Extensions", QDBusConnection.sessionBus())
-    if not iface.isValid():
+    """1 = enabled. None when GNOME Shell does not answer or the extension is missing.
+
+    Asked through gdbus (part of GLib, always there on GNOME): PySide hands back
+    the a{sv} answer as an opaque QDBusArgument."""
+    cmd = ["gdbus", "call", "--session", "--dest", "org.gnome.Shell",
+           "--object-path", "/org/gnome/Shell",
+           "--method", "org.gnome.Shell.Extensions.GetExtensionInfo", uuid]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
         return None
-    reply = iface.call("GetExtensionInfo", uuid)
-    args = reply.arguments()
-    if not args or not isinstance(args[0], dict) or "state" not in args[0]:
-        return None
-    return int(args[0]["state"])
+    return parse_extension_state(out)
 
 
 def needs_gnome_notice() -> bool:

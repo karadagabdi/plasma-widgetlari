@@ -48,6 +48,8 @@ def shot(name):
 
 
 s = wait_for(lambda s: ours(s) and others(s), "note window and xeyes appear")
+s = wait_for(lambda s: all(w["sticky"] and w["skipTaskbar"] and w["below"] for w in ours(s)),
+             "app window pinned (all workspaces, no taskbar, below)", 10)
 print(json.dumps(s, indent=1))
 for w in ours(s):
     assert w["sticky"], f"not on all workspaces: {w}"
