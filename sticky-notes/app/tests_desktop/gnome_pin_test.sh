@@ -31,7 +31,9 @@ gdbus introspect --session --dest io.github.karadagabdi.StickyNotes.Shell \
    --object-path /io/github/karadagabdi/StickyNotes/Shell >/dev/null || { echo "extension did not start"; cat "$OUT/gnome-shell.log"; exit 1; }
 sock=$(comm -13 <(echo "$before" | sort) <(ls /tmp/.X11-unix | sort) | head -1)
 export DISPLAY=":${sock#X}" WAYLAND_DISPLAY=wayland-0
-echo "DISPLAY=$DISPLAY"
+XAUTHORITY=$(ls -t "$XDG_RUNTIME_DIR"/.mutter-Xwaylandauth.* 2>/dev/null | head -1 || true)
+export XAUTHORITY
+echo "DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY"
 export XDG_CURRENT_DESKTOP=GNOME
 CFG=$(mktemp -d)
 XDG_CONFIG_HOME=$CFG/config XDG_DATA_HOME=$CFG/data "$APPIMAGE" --appimage-extract-and-run > "$OUT/app.log" 2>&1 &

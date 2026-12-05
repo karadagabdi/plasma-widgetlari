@@ -7,9 +7,18 @@ APP = Path(SPECPATH).parent
 SRC = APP / "src" / "sticky_notes"
 ICO = APP / "build" / "icons" / "icon.ico"
 
+# Qt's xcb plugin needs libxcb-cursor, which many desktops don't install
+extra_bins = []
+if sys.platform.startswith("linux"):
+    import glob
+    extra_bins = [(p, ".") for p in glob.glob("/usr/lib/*/libxcb-cursor.so.0")][:1]
+    if not extra_bins:
+        raise SystemExit("libxcb-cursor.so.0 not found: install libxcb-cursor0")
+
 a = Analysis(
     [str(APP / "packaging" / "launcher.py")],
     pathex=[str(APP / "src")],
+    binaries=extra_bins,
     datas=[(str(SRC / "qml"), "sticky_notes/qml"), (str(SRC / "icons"), "sticky_notes/icons")],
     hiddenimports=["PySide6.QtSvg", "PySide6.QtDBus", "PySide6.QtNetwork", "PySide6.QtQuickControls2"],
     excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebEngineQuick",

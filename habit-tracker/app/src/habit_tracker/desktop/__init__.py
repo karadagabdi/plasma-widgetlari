@@ -27,7 +27,7 @@ def window_flags() -> Qt.WindowType:
 def choose_platform(env=os.environ) -> None:
     """Prefer XWayland on Linux: native Wayland lets no app place or pin its windows."""
     if sys.platform.startswith("linux") and env.get("DISPLAY") and "QT_QPA_PLATFORM" not in env:
-        env["QT_QPA_PLATFORM"] = "xcb"
+        env["QT_QPA_PLATFORM"] = "xcb;wayland"   # falls back to Wayland if X11 fails
 
 
 def pin(window: QWindow) -> None:

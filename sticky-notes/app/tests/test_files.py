@@ -1,4 +1,5 @@
 import os
+import sys
 from datetime import datetime
 
 import pytest
@@ -45,7 +46,8 @@ def test_write_keeps_mode_and_crlf(tmp_path):
     os.chmod(p, 0o640)
     mtime = write_text(p, "a\r\nb")
     assert p.read_bytes() == b"a\r\nb"
-    assert (p.stat().st_mode & 0o777) == 0o640
+    if sys.platform != "win32":   # no POSIX permissions on Windows
+        assert (p.stat().st_mode & 0o777) == 0o640
     assert mtime == p.stat().st_mtime
 
 

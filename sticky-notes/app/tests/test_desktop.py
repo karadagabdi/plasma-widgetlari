@@ -23,7 +23,7 @@ def test_choose_platform_prefers_xwayland(monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
     env = {"DISPLAY": ":0", "WAYLAND_DISPLAY": "wayland-0"}
     desktop.choose_platform(env)
-    assert env["QT_QPA_PLATFORM"] == "xcb"
+    assert env["QT_QPA_PLATFORM"] == "xcb;wayland"   # wayland if X11 can't start
 
 
 def test_choose_platform_respects_user_choice(monkeypatch):
