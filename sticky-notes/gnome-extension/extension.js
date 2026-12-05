@@ -24,6 +24,7 @@ const TEST_IFACE = `
     <method name="WindowStates"><arg type="s" direction="out" name="json"/></method>
     <method name="ToggleShowDesktop"/>
     <method name="MinimizeAll"/>
+    <method name="Screenshot"><arg type="s" direction="in" name="path"/></method>
   </interface>
 </node>`;
 
@@ -156,6 +157,18 @@ export default class StickyNotesHelper extends Extension {
                 for (const a of global.get_window_actors())
                     if (a.meta_window.can_minimize())
                         a.meta_window.minimize();
+            },
+            Screenshot: path => {
+                const stream = Gio.File.new_for_path(path)
+                    .replace(null, false, Gio.FileCreateFlags.NONE, null);
+                new Shell.Screenshot().screenshot(false, stream, (obj, res) => {
+                    try {
+                        obj.screenshot_finish(res);
+                    } catch (e) {
+                        logError(e, 'test screenshot');
+                    }
+                    stream.close(null);
+                });
             },
         };
         this._dbus = Gio.DBusExportedObject.wrapJSObject(TEST_IFACE, impl);
