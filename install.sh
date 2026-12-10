@@ -4,8 +4,13 @@
 #                   ./install.sh sticky-notes    -> yalnızca biri / only one
 set -euo pipefail
 cd "$(dirname "$0")"
-paketler=("${@:-habit-tracker sticky-notes}")
+paketler=("${@:-habit-tracker sticky-notes lsd-monitor}")
 for p in ${paketler[@]}; do
+    # Depoda tutulamayan dosyaları hazırla (lsd-monitor) / prepare files the repo can't hold (lsd-monitor)
+    if [ -x "$p/hazirla.sh" ] && ! "$p/hazirla.sh"; then
+        echo "$p atlandı / skipped" >&2
+        continue
+    fi
     id=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['KPlugin']['Id'])" "$p/plasma-widget/metadata.json")
     if kpackagetool6 -t Plasma/Applet -l 2>/dev/null | grep -qx "$id"; then
         kpackagetool6 -t Plasma/Applet -u "$p/plasma-widget"

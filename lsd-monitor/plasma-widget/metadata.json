@@ -1,0 +1,20 @@
+{
+    "KPlugin": {
+        "Id": "org.karadag.lsd",
+        "Name": "LSD System Monitor",
+        "Name[tr]": "LSD Sistem İzleyici",
+        "Description": "The MX Conky LSD theme as a desktop widget: clock, CPU ring, RAM, disk, battery and temperature on an LSD molecule",
+        "Description[tr]": "MX Conky LSD temasının masaüstü widget'ı: LSD molekülü üzerinde saat, işlemci halkası, RAM, disk, pil ve sıcaklık",
+        "Icon": "utilities-system-monitor",
+        "Authors": [
+            {
+                "Name": "karadagabdi"
+            }
+        ],
+        "Version": "1.0",
+        "License": "MIT",
+        "Website": "https://github.com/karadagabdi/plasma-widgetlari"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

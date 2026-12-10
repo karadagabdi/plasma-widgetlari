@@ -2,14 +2,15 @@
 
 [English](README.md) · **Türkçe**
 
-Masaüstünde, pencerelerin arkasında, duvar kâğıdının bir parçası gibi duran iki küçük araç. "Masaüstünü göster"e bastığında da yerlerinde kalırlar.
+Masaüstünde, pencerelerin arkasında, duvar kâğıdının bir parçası gibi duran küçük araçlar. "Masaüstünü göster"e bastığında da yerlerinde kalırlar.
 
 | | Ne yapar | Windows ve Linux uygulaması | KDE Plasma 6 widget'ı |
 |---|---|---|---|
 | [**Yapışkan Notlar**](sticky-notes/) | Masaüstünde anında taşınabilen, boyutlandırılabilen ve çoğaltılabilen notlar | ✔ | ✔ |
 | [**Alışkanlık Takibi**](habit-tracker/) | Günlük alışkanlıklarını işaretle; istersen [Obsidian](https://obsidian.md) ile eşitlenir | ✔ | ✔ |
+| [**LSD Sistem İzleyici**](lsd-monitor/) | MX Conky'nin LSD teması masaüstünde: LSD molekülü üzerinde saat, işlemci, RAM, disk, pil ve sıcaklık; tıklayınca takvim | – | ✔ |
 
-İkisi de sistem dilini kullanır: sistem Türkçeyse Türkçe, değilse İngilizce görünür.
+Hepsi sistem dilini kullanır: sistem Türkçeyse Türkçe, değilse İngilizce görünür.
 
 ## Windows ve Linux uygulamaları (beta)
 
@@ -30,7 +31,7 @@ KDE Plasma'da bunun yerine aşağıdaki widget'ları kullan: Plasma'nın "Masaü
 
 - KDE Plasma 6 (6.3 ve Wayland üzerinde denendi)
 - `kpackagetool6` (Plasma ile gelir)
-- Alışkanlık Takibi için `python3`
+- Alışkanlık Takibi ve LSD Sistem İzleyici için `python3`
 
 ### Kurulum
 
@@ -40,9 +41,9 @@ cd plasma-widgetlari
 ./install.sh
 ```
 
-Sonra masaüstüne sağ tıkla → **Widget Ekle…** → "Yapışkan Not" ya da "Alışkanlık Takibi".
+Sonra masaüstüne sağ tıkla → **Widget Ekle…** → "Yapışkan Not", "Alışkanlık Takibi" ya da "LSD Sistem İzleyici".
 
-Yalnızca birini kurmak için: `./install.sh sticky-notes` ya da `./install.sh habit-tracker` (her biri `<klasör>/plasma-widget` içindeki widget'ı kurar)
+Yalnızca birini kurmak için: `./install.sh sticky-notes`, `./install.sh habit-tracker` ya da `./install.sh lsd-monitor` (her biri `<klasör>/plasma-widget` içindeki widget'ı kurar)
 
 Güncelledikten sonra yeni sürümün yüklenmesi için Plasma'yı yeniden başlat:
 
@@ -55,6 +56,7 @@ Kaldırmak için:
 ```bash
 kpackagetool6 -t Plasma/Applet -r org.karadag.yapiskan
 kpackagetool6 -t Plasma/Applet -r org.karadag.aliskanlik
+kpackagetool6 -t Plasma/Applet -r org.karadag.lsd
 ```
 
 ---
@@ -135,6 +137,16 @@ entries:
 ---
 ```
 
+## LSD Sistem İzleyici widget'ı
+
+MX Conky'nin [MX-LSD](https://www.deviantart.com/charley166/art/LSD-conky-config-v2-0-392188352) teması, Plasma widget'ı olarak yeniden yapıldı. Conky Wayland'de pencere gibi çalışır ve pencere gibi kayar; widget ise masaüstüne gömülü kalır.
+
+- Saat, işlemci halkası, RAM, kullanılan disk (`/home`), pil ve işlemci sıcaklığı (65 °C'den itibaren kırmızı); 2 saniyede bir yenilenir
+- Tıklayınca Plasma'nın Dijital Saat'indeki takvimin aynısı açılır; 📌 raptiye açık tutar
+- Her widget gibi boyutlandırılır, oranı korunur
+
+Molekül görseli (charley166) ve Zekton yazı tipi (Ray Larabie) bu deponun lisansına dahil değildir, bu yüzden depoda yoktur. `./install.sh lsd-monitor` bunları MX Conky'nin MX-LSD temasından (`mx-conky-data-themes` paketi ya da `~/.conky/MX-LSD`) kopyalar. MX Conky yoksa `lsd.png`'yi yukarıdaki bağlantıdan indir ve kurmadan önce `./lsd-monitor/hazirla.sh <klasör>` çalıştır. Yazı tipi yoksa sistem yazı tipi kullanılır. Ayrıntılar: [lsd-monitor/README.md](lsd-monitor/README.md#türkçe)
+
 ## Lisans
 
-[MIT](LICENSE)
+[MIT](LICENSE), kod için. LSD görseli ve Zekton yazı tipi sahiplerine aittir (yukarıya bak).

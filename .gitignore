@@ -8,3 +8,7 @@ dist/
 AppDir/
 .superpowers/
 .pytest_cache/
+
+# LSD widget: üçüncü taraf dosyalar hazirla.sh ile kopyalanır / third-party files copied by hazirla.sh
+lsd-monitor/plasma-widget/contents/images/
+lsd-monitor/plasma-widget/contents/fonts/
