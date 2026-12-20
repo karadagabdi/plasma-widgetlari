@@ -9,6 +9,7 @@ Small tools that live on your desktop, behind your windows, like part of the wal
 | [**Sticky Notes**](sticky-notes/) | Notes you can move, resize and duplicate right on the desktop | ✔ | ✔ |
 | [**Habit Tracker**](habit-tracker/) | Tick off daily habits; optionally syncs with [Obsidian](https://obsidian.md) | ✔ | ✔ |
 | [**LSD System Monitor**](lsd-monitor/) | The MX Conky LSD theme on the desktop: clock, CPU, RAM, disk, battery and temperature on an LSD molecule; click for a calendar | – | ✔ |
+| [**Quick Settings**](quick-settings/) | Windows 11 style quick settings for the panel: Wi-Fi with a network list, Bluetooth, airplane mode, night light, brightness, volume and battery in one popup | – | ✔ |
 
 All follow your system language: Turkish on a Turkish system, English otherwise.
 
@@ -31,7 +32,7 @@ On KDE Plasma, use the widgets below instead: Plasma's "Show Desktop" hides apps
 
 - KDE Plasma 6 (tested on 6.3, Wayland)
 - `kpackagetool6` (ships with Plasma)
-- `python3` for the Habit Tracker and the LSD System Monitor
+- `python3` for the Habit Tracker, the LSD System Monitor and Quick Settings (Quick Settings also needs `python3-gi` and `gir1.2-nm-1.0`)
 
 ### Install
 
@@ -41,9 +42,9 @@ cd plasma-widgetlari
 ./install.sh
 ```
 
-Then right-click the desktop → **Add Widgets…** → "Sticky Note", "Habit Tracker" or "LSD System Monitor".
+Then right-click the desktop → **Add Widgets…** → "Sticky Note", "Habit Tracker" or "LSD System Monitor". Quick Settings goes on the panel: right-click the panel → **Add Widgets…** → "Quick Settings".
 
-To install only one: `./install.sh sticky-notes`, `./install.sh habit-tracker` or `./install.sh lsd-monitor` (each installs the widget in `<folder>/plasma-widget`)
+To install only one: `./install.sh sticky-notes`, `./install.sh habit-tracker`, `./install.sh lsd-monitor` or `./install.sh quick-settings` (each installs the widget in `<folder>/plasma-widget`)
 
 After updating, restart Plasma to load the new version:
 
@@ -57,6 +58,7 @@ Uninstall:
 kpackagetool6 -t Plasma/Applet -r org.karadag.yapiskan
 kpackagetool6 -t Plasma/Applet -r org.karadag.aliskanlik
 kpackagetool6 -t Plasma/Applet -r org.karadag.lsd
+kpackagetool6 -t Plasma/Applet -r org.karadag.hizliayarlar
 ```
 
 ---
@@ -146,6 +148,20 @@ The [MX-LSD](https://www.deviantart.com/charley166/art/LSD-conky-config-v2-0-392
 - Resize it like any widget; it keeps its proportions
 
 The molecule artwork (by charley166) and the Zekton font (by Ray Larabie) are not covered by this repository's license, so they are not included. `./install.sh lsd-monitor` copies them from MX Conky's MX-LSD theme (`mx-conky-data-themes` package or `~/.conky/MX-LSD`). Without MX Conky, download `lsd.png` from the link above and run `./lsd-monitor/hazirla.sh <folder>` before installing. Without the font, the system font is used. Details: [lsd-monitor/README.md](lsd-monitor/README.md)
+
+## Quick Settings widget
+
+<img src="quick-settings/docs/ana.png" width="280" align="right" alt="Quick Settings">
+
+Windows 11's Quick Settings for the Plasma panel. The Wi-Fi, volume and battery icons share one button that opens:
+
+- Tiles for Wi-Fi, Bluetooth, airplane mode, energy saver, night light and do not disturb
+- A Wi-Fi page with signal bars where you connect, type a password, disconnect or forget a network
+- Bluetooth devices, sound output, brightness and volume sliders, battery level
+
+It replaces the separate network, Bluetooth, volume, battery and brightness tray icons; hide those from the tray afterwards. Details: [quick-settings/README.md](quick-settings/README.md)
+
+<br clear="right">
 
 ## License
 

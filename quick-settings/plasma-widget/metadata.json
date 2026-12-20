@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Id": "org.karadag.hizliayarlar",
+        "Name": "Quick Settings",
+        "Name[tr]": "Hızlı Ayarlar",
+        "Description": "Windows 11 style quick settings for the panel: Wi-Fi with a network list, Bluetooth, airplane mode, energy saver, night light, do not disturb, brightness, volume and battery in one popup",
+        "Description[tr]": "Panel için Windows 11 tarzı hızlı ayarlar: ağ listeli Wi-Fi, Bluetooth, uçak modu, enerji tasarrufu, gece ışığı, rahatsız etmeyin, parlaklık, ses ve pil tek pencerede",
+        "Icon": "preferences-system-network",
+        "Category": "System Information",
+        "Authors": [
+            {
+                "Name": "karadagabdi"
+            }
+        ],
+        "Version": "1.0",
+        "License": "MIT",
+        "Website": "https://github.com/karadagabdi/plasma-widgetlari"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
