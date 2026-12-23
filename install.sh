@@ -4,7 +4,7 @@
 #                   ./install.sh sticky-notes    -> yalnızca biri / only one
 set -euo pipefail
 cd "$(dirname "$0")"
-paketler=("${@:-habit-tracker sticky-notes lsd-monitor}")
+paketler=("${@:-habit-tracker sticky-notes lsd-monitor quick-settings}")
 for p in ${paketler[@]}; do
     # Depoda tutulamayan dosyaları hazırla (lsd-monitor) / prepare files the repo can't hold (lsd-monitor)
     if [ -x "$p/hazirla.sh" ] && ! "$p/hazirla.sh"; then

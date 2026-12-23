@@ -1,0 +1,22 @@
+name: Quick Settings
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["quick-settings/**", ".github/workflows/quick-settings.yml"]
+  pull_request:
+    paths: ["quick-settings/**", ".github/workflows/quick-settings.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      # ag.py'nin saf yardımcıları; libnm gerekmez / pure helpers of ag.py, no libnm needed
+      - run: python -m unittest discover -v -s quick-settings/plasma-widget/tests
+      - run: python -m py_compile quick-settings/plasma-widget/contents/code/ag.py
+      - name: metadata.json is valid JSON
+        run: python -c "import json; json.load(open('quick-settings/plasma-widget/metadata.json'))"
