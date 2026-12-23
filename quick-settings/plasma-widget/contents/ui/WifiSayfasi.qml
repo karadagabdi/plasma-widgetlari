@@ -18,7 +18,12 @@ Item {
     signal geri()
     property string seciliSsid: ""
 
-    readonly property real listeYuksekligi: liste.count > 0 ? liste.contentHeight : 120
+    // Satır sayısından hesaplanır: ilk karede satırlar henüz yokken contentHeight 0 olur ve pencere önce
+    // kısa sonra uzun boyutlanıp titrer. Açık satır varsa gerçek içerik yüksekliği kullanılır.
+    // Computed from the row count: on the first frame the rows don't exist yet, contentHeight is 0 and the
+    // window would resize short then tall. An expanded row makes contentHeight the larger one.
+    readonly property int agSayisi: arka.wifiAcik ? arka.agModeli.count : 0
+    readonly property real listeYuksekligi: agSayisi > 0 ? Math.max(agSayisi * 58 - 2, liste.contentHeight) : 120
     readonly property real istenenYukseklik: Math.max(enAz, Math.min(baslik.implicitHeight + listeYuksekligi + 8 + altBag.implicitHeight + 12, 540))
 
     Component.onCompleted: arka.wifiSayfasi(true)
@@ -80,12 +85,12 @@ Item {
             onAyarlar: sayfa.arka.ac("wifi-ayar")
         }
         // Yeni ağlar belirir, yer değiştirenler kayar / new rows fade in, moved rows slide
-        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 } }
-        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 150 } }
-        move: Transition { NumberAnimation { property: "y"; duration: 260; easing.type: Easing.OutCubic } }
+        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 120 } }
+        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 90 } }
+        move: Transition { NumberAnimation { property: "y"; duration: 150; easing.type: Easing.OutQuart } }
         displaced: Transition {
-            NumberAnimation { property: "y"; duration: 260; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; to: 1; duration: 150 }
+            NumberAnimation { property: "y"; duration: 150; easing.type: Easing.OutQuart }
+            NumberAnimation { property: "opacity"; to: 1; duration: 90 }
         }
     }
 

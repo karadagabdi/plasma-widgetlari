@@ -20,7 +20,7 @@ T.ScrollBar {
         x: c.width - width - 2
         color: Y.saydam(Kirigami.Theme.textColor, c.pressed ? 0.6 : 0.45)
         opacity: c.active || c.hovered ? 1 : 0.35
-        Behavior on implicitWidth { NumberAnimation { duration: 120 } }
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on implicitWidth { NumberAnimation { duration: 70 } }
+        Behavior on opacity { NumberAnimation { duration: 120 } }
     }
 }

@@ -22,7 +22,7 @@ Item {
     readonly property real b: width / 16          // ölçek / scale
     readonly property real mx: width / 2
     readonly property real my: height * 0.84
-    readonly property real kalinlik: 1.6 * b
+    readonly property real kalinlik: 1.25 * b
 
     function cubukRengi(n) { return seviye >= n ? renk : soluk; }
 
@@ -40,20 +40,20 @@ Item {
             PathLine { x: s.mx; y: s.my }
         }
         ShapePath {
-            strokeColor: s.cubukRengi(2); strokeWidth: s.kalinlik; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            strokeColor: s.cubukRengi(2); strokeWidth: s.kalinlik; fillColor: "transparent"; capStyle: ShapePath.FlatCap
             PathAngleArc { centerX: s.mx; centerY: s.my; radiusX: 6.4 * s.b; radiusY: 6.4 * s.b; startAngle: -135; sweepAngle: 90 }
         }
         ShapePath {
-            strokeColor: s.cubukRengi(3); strokeWidth: s.kalinlik; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            strokeColor: s.cubukRengi(3); strokeWidth: s.kalinlik; fillColor: "transparent"; capStyle: ShapePath.FlatCap
             PathAngleArc { centerX: s.mx; centerY: s.my; radiusX: 9.4 * s.b; radiusY: 9.4 * s.b; startAngle: -135; sweepAngle: 90 }
         }
         ShapePath {
-            strokeColor: s.cubukRengi(4); strokeWidth: s.kalinlik; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            strokeColor: s.cubukRengi(4); strokeWidth: s.kalinlik; fillColor: "transparent"; capStyle: ShapePath.FlatCap
             PathAngleArc { centerX: s.mx; centerY: s.my; radiusX: 12.4 * s.b; radiusY: 12.4 * s.b; startAngle: -135; sweepAngle: 90 }
         }
         // Kapalıysa çapraz çizgi / slash when off
         ShapePath {
-            strokeColor: s.kapali ? s.renk : "transparent"; strokeWidth: s.kalinlik; capStyle: ShapePath.RoundCap
+            strokeColor: s.kapali ? s.renk : "transparent"; strokeWidth: s.kalinlik; capStyle: ShapePath.FlatCap
             startX: 2.5 * s.b; startY: 2.5 * s.b
             PathLine { x: 13.5 * s.b; y: 13.5 * s.b }
         }
@@ -69,14 +69,14 @@ Item {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {   // halka / shackle
-                strokeColor: s.renk; strokeWidth: 1.2 * s.b; fillColor: "transparent"
+                strokeColor: s.renk; strokeWidth: 1.0 * s.b; fillColor: "transparent"
                 PathAngleArc { centerX: 3.5 * s.b; centerY: 3.4 * s.b; radiusX: 1.9 * s.b; radiusY: 1.9 * s.b; startAngle: 180; sweepAngle: 180 }
             }
         }
         Rectangle {   // gövde / body
             x: 0.4 * s.b; y: 3.6 * s.b
             width: 6.2 * s.b; height: 4.4 * s.b
-            radius: 1 * s.b
+            radius: 0.5 * s.b
             color: s.renk
         }
     }

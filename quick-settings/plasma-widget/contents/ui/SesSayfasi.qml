@@ -16,7 +16,7 @@ Item {
     property real enAz: 0
     signal geri()
 
-    readonly property real istenenYukseklik: Math.max(enAz, Math.min(baslik.implicitHeight + (liste.count > 0 ? liste.contentHeight : 100) + 8 + altBag.implicitHeight + 12, 480))
+    readonly property real istenenYukseklik: Math.max(enAz, Math.min(baslik.implicitHeight + (liste.count > 0 ? Math.max(liste.count * 50 - 2, liste.contentHeight) : 100) + 8 + altBag.implicitHeight + 12, 480))
 
     SayfaBasligi {
         id: baslik
@@ -48,7 +48,7 @@ Item {
             height: 48
             radius: 6
             color: fare.pressed ? Y.saydam(metin, 0.03) : fare.containsMouse ? Y.saydam(metin, 0.05) : "transparent"
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: 70 } }
 
             Rectangle {
                 visible: satir.varsayilan

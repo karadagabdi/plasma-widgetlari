@@ -15,8 +15,9 @@ Item {
     property real enAz: 0
     signal geri()
     property int seciliIndis: -1
+    readonly property int cihazSayisi: arka.btAcik ? arka.btCihazlar.length : 0   // satır 56 + aralık 2 / row 56 + gap 2
 
-    readonly property real istenenYukseklik: Math.max(enAz, Math.min(baslik.implicitHeight + (liste.count > 0 ? liste.contentHeight : 120) + 8 + altSira.implicitHeight + 12, 520))
+    readonly property real istenenYukseklik: Math.max(enAz, Math.min(baslik.implicitHeight + (cihazSayisi > 0 ? Math.max(cihazSayisi * 58 - 2, liste.contentHeight) : 120) + 8 + altSira.implicitHeight + 12, 520))
 
     SayfaBasligi {
         id: baslik

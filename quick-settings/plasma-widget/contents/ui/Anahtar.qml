@@ -24,7 +24,7 @@ T.Switch {
                          : (a.hovered ? Y.saydam(a.metin, 0.08) : "transparent")
         border.width: a.checked ? 0 : 1
         border.color: Y.saydam(a.metin, 0.62)
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { ColorAnimation { duration: 90 } }
 
         Rectangle {
             readonly property real boy: a.pressed ? 14 : a.hovered ? 14 : 12
@@ -34,9 +34,9 @@ T.Switch {
             y: (parent.height - height) / 2
             x: a.checked ? parent.width - width - (parent.height - boy) / 2 : (parent.height - boy) / 2
             color: a.checked ? Kirigami.Theme.highlightedTextColor : Y.saydam(a.metin, 0.8)
-            Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-            Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: 110; easing.type: Easing.OutQuart } }
+            Behavior on width { NumberAnimation { duration: 80; easing.type: Easing.OutQuart } }
+            Behavior on height { NumberAnimation { duration: 80; easing.type: Easing.OutQuart } }
         }
     }
 }

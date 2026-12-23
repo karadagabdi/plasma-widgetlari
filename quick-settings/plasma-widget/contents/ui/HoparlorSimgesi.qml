@@ -16,14 +16,14 @@ Item {
 
     readonly property int dalga: sessiz || ses <= 0 ? 0 : ses < 34 ? 1 : ses < 67 ? 2 : 3
     readonly property real b: width / 16
-    readonly property real k: 1.3 * b     // çizgi kalınlığı / stroke width
+    readonly property real k: 1.1 * b     // çizgi kalınlığı / stroke width
 
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {   // gövde / body
-            strokeColor: s.renk; strokeWidth: s.k; fillColor: "transparent"; joinStyle: ShapePath.RoundJoin
+            strokeColor: s.renk; strokeWidth: s.k; fillColor: "transparent"; joinStyle: ShapePath.MiterJoin
             startX: 1.2 * s.b; startY: 5.8 * s.b
             PathLine { x: 4.2 * s.b; y: 5.8 * s.b }
             PathLine { x: 8.0 * s.b; y: 2.4 * s.b }
@@ -33,19 +33,19 @@ Item {
             PathLine { x: 1.2 * s.b; y: 5.8 * s.b }
         }
         ShapePath {
-            strokeColor: s.dalga >= 1 ? s.renk : "transparent"; strokeWidth: s.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            strokeColor: s.dalga >= 1 ? s.renk : "transparent"; strokeWidth: s.k; fillColor: "transparent"; capStyle: ShapePath.FlatCap
             PathAngleArc { centerX: 8 * s.b; centerY: 8 * s.b; radiusX: 2.4 * s.b; radiusY: 2.4 * s.b; startAngle: -50; sweepAngle: 100 }
         }
         ShapePath {
-            strokeColor: s.dalga >= 2 ? s.renk : "transparent"; strokeWidth: s.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            strokeColor: s.dalga >= 2 ? s.renk : "transparent"; strokeWidth: s.k; fillColor: "transparent"; capStyle: ShapePath.FlatCap
             PathAngleArc { centerX: 8 * s.b; centerY: 8 * s.b; radiusX: 4.6 * s.b; radiusY: 4.6 * s.b; startAngle: -50; sweepAngle: 100 }
         }
         ShapePath {
-            strokeColor: s.dalga >= 3 ? s.renk : "transparent"; strokeWidth: s.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            strokeColor: s.dalga >= 3 ? s.renk : "transparent"; strokeWidth: s.k; fillColor: "transparent"; capStyle: ShapePath.FlatCap
             PathAngleArc { centerX: 8 * s.b; centerY: 8 * s.b; radiusX: 6.8 * s.b; radiusY: 6.8 * s.b; startAngle: -50; sweepAngle: 100 }
         }
         ShapePath {   // sessiz çarpısı / mute cross
-            strokeColor: s.sessiz ? s.renk : "transparent"; strokeWidth: s.k; capStyle: ShapePath.RoundCap
+            strokeColor: s.sessiz ? s.renk : "transparent"; strokeWidth: s.k; capStyle: ShapePath.FlatCap
             startX: 10.6 * s.b; startY: 5.9 * s.b
             PathLine { x: 14.8 * s.b; y: 10.1 * s.b }
             PathMove { x: 14.8 * s.b; y: 5.9 * s.b }

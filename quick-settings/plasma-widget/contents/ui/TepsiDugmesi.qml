@@ -32,7 +32,7 @@ Item {
              : fare.containsMouse ? Y.saydam(d.renk, 0.09) : "transparent"
         border.width: d.acik || fare.containsMouse ? 1 : 0
         border.color: Y.saydam(d.renk, 0.06)
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: 70 } }
     }
 
     Row {
@@ -40,7 +40,7 @@ Item {
         anchors.centerIn: parent
         spacing: 10
         scale: fare.pressed ? 0.94 : 1
-        Behavior on scale { NumberAnimation { duration: 100 } }
+        Behavior on scale { NumberAnimation { duration: 60 } }
 
         // Ağ: uçak / kablolu / Wi-Fi / network: airplane / wired / Wi-Fi
         Item {

@@ -72,6 +72,9 @@ python3 -m unittest discover -s quick-settings/plasma-widget/tests
 # yardimci.js list syncing (needs the Qt 6 "qml" tool, package qml-qt6)
 /usr/lib/qt6/bin/qml quick-settings/plasma-widget/tests/harness/EsitleTesti.qml
 
+# Page transitions: pages never stretch, never overlap each other or the footer while the window resizes
+/usr/lib/qt6/bin/qml quick-settings/plasma-widget/tests/harness/YukseklikTesti.qml
+
 # Draw a page with fake data into a PNG: ana | wifi | wifi-parola | bluetooth | ses
 /usr/lib/qt6/bin/qml quick-settings/plasma-widget/tests/harness/Onizleme.qml -- wifi /tmp/wifi.png
 ```
@@ -127,6 +130,9 @@ python3 -m unittest discover -s quick-settings/plasma-widget/tests
 
 # yardimci.js liste eşitleme (Qt 6 "qml" aracı gerekir, qml-qt6 paketi)
 /usr/lib/qt6/bin/qml quick-settings/plasma-widget/tests/harness/EsitleTesti.qml
+
+# Sayfa geçişleri: pencere boyu değişirken sayfalar uzamaz, birbiriyle ve alt çubukla üst üste binmez
+/usr/lib/qt6/bin/qml quick-settings/plasma-widget/tests/harness/YukseklikTesti.qml
 
 # Bir sayfayı sahte veriyle PNG'ye çiz: ana | wifi | wifi-parola | bluetooth | ses
 /usr/lib/qt6/bin/qml quick-settings/plasma-widget/tests/harness/Onizleme.qml -- wifi /tmp/wifi.png

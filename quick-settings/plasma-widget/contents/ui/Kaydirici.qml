@@ -72,7 +72,7 @@ T.Slider {
             height: width
             radius: width / 2
             color: k.enabled ? k.vurgu : Y.saydam(k.metin, 0.5)
-            Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: 90; easing.type: Easing.OutQuart } }
         }
 
         // Değer baloncuğu / value bubble
@@ -89,8 +89,8 @@ T.Slider {
             opacity: k.pressed ? 1 : 0
             visible: opacity > 0
             scale: k.pressed ? 1 : 0.9
-            Behavior on opacity { NumberAnimation { duration: 120 } }
-            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: 70 } }
+            Behavior on scale { NumberAnimation { duration: 70; easing.type: Easing.OutQuart } }
             Text {
                 id: baloncukMetni
                 anchors.centerIn: parent

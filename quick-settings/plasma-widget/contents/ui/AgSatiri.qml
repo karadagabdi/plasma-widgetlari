@@ -43,8 +43,8 @@ Rectangle {
     clip: true
     radius: 6
     color: secili ? Y.saydam(metin, 0.06) : fare.containsMouse ? Y.saydam(metin, 0.04) : "transparent"
-    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on height { NumberAnimation { duration: 130; easing.type: Easing.OutQuart } }
+    Behavior on color { ColorAnimation { duration: 80 } }
 
     onSeciliChanged: {
         if (secili && parolaIste) Qt.callLater(() => parolaAlani.forceActiveFocus());
@@ -113,7 +113,7 @@ Rectangle {
         width: parent.width - 28
         spacing: 10
         opacity: s.secili ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on opacity { NumberAnimation { duration: 90 } }
 
         // Parola / password
         T.TextField {

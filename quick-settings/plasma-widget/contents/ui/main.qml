@@ -48,7 +48,7 @@ PlasmoidItem {
         return satirlar.join("\n");
     }
 
-    onExpandedChanged: if (expanded) sistem.durumIste()
+    onExpandedChanged: if (root.expanded) sistem.durumIste()
 
     // ================= Wi-Fi: ag.py =================
     readonly property string betik: decodeURIComponent(Qt.resolvedUrl("../code/ag.py").toString().replace("file://", ""))

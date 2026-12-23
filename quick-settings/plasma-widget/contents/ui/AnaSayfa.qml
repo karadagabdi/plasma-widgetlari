@@ -16,9 +16,8 @@ Item {
 
     ColumnLayout {
         id: icerik
-        anchors.fill: parent
-        anchors.margins: 20
-        anchors.bottomMargin: 20
+        // Üste sabit: sayfa uzasa bile satırlar aralanmaz / pinned to the top: rows never spread apart
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
         spacing: 22
 
         GridLayout {

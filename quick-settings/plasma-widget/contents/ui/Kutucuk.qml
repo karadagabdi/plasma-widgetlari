@@ -43,9 +43,9 @@ Item {
         color: k.acik ? k.vurgu : Y.saydam(k.metin, 0.07)
         border.width: k.acik ? 0 : 1
         border.color: Y.saydam(k.metin, 0.09)
-        Behavior on color { ColorAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: 90; easing.type: Easing.OutQuart } }
         scale: anaFare.pressed || okFare.pressed ? 0.97 : 1
-        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 70; easing.type: Easing.OutQuart } }
 
         // Sol (aç/kapa) bölümün üzerine gelme katmanı: sol köşeler yuvarlak, sağ düz
         // Hover layer of the toggle part: rounded on the left, square on the right
@@ -59,7 +59,7 @@ Item {
                 radius: 6
                 color: anaFare.pressed ? Qt.rgba(0, 0, 0, 0.08)
                      : anaFare.containsMouse ? Y.saydam(k.acik ? "#ffffff" : k.metin, 0.08) : "transparent"
-                Behavior on color { ColorAnimation { duration: 100 } }
+                Behavior on color { ColorAnimation { duration: 60 } }
             }
         }
         Item {
@@ -75,7 +75,7 @@ Item {
                 radius: 6
                 color: okFare.pressed ? Qt.rgba(0, 0, 0, 0.08)
                      : okFare.containsMouse ? Y.saydam(k.acik ? "#ffffff" : k.metin, 0.08) : "transparent"
-                Behavior on color { ColorAnimation { duration: 100 } }
+                Behavior on color { ColorAnimation { duration: 60 } }
             }
         }
 

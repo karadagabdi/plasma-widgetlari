@@ -20,6 +20,7 @@ Item {
     required property QtObject arka
     property bool acik: true
     readonly property Item suankiSayfa: yigin.currentItem
+    readonly property Item gorunurAlan: sahne   // testler için / for tests
     // Kutucukların altı: Windows'taki gibi alt çubuk daha koyu / footer darker, as in Windows
     readonly property bool koyuTema: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
 
@@ -27,12 +28,25 @@ Item {
     implicitHeight: yigin.yukseklik + altCubuk.height
 
     // Panel kapanınca ana sayfaya dön / back to the main page when the popup closes
-    onAcikChanged: if (!acik && yigin.depth > 1) yigin.pop(null, QQC2.StackView.Immediate)
+    onAcikChanged: if (!acik && yigin.depth > 1) { tutulanYukseklik = 0; yigin.pop(null, QQC2.StackView.Immediate); }
 
     function sayfaAc(ad) {
         const bilesen = ad === "wifi" ? wifiSayfasi : ad === "bluetooth" ? btSayfasi : sesSayfasi;
         yigin.push(bilesen, { enAz: anaYukseklik.value });
     }
+
+    // Geri dönüşte pencere hemen küçülürse çıkan sayfa kısa kutuya sıkışıp kesilir. Pencere, çıkan sayfa
+    // silinene kadar eski boyunda tutulur, sonra küçülür.
+    // If the window shrank at once on the way back, the leaving page would be squeezed and cut off. The
+    // window keeps its old height until the leaving page has faded out, then shrinks.
+    property real tutulanYukseklik: 0
+    function geriDon() {
+        if (yigin.depth < 2) return;
+        tutulanYukseklik = yigin.currentItem.istenenYukseklik;
+        birak.restart();
+        yigin.pop();
+    }
+    Timer { id: birak; interval: yigin.silinme; onTriggered: panel.tutulanYukseklik = 0 }
 
     // Ana sayfanın yüksekliği alt sayfalar için taban olur / the main page height is the floor for sub-pages
     QtObject {
@@ -40,45 +54,69 @@ Item {
         property real value: 300
     }
 
-    QQC2.StackView {
-        id: yigin
-        anchors { left: parent.left; right: parent.right; top: parent.top }
-        readonly property real yukseklik: currentItem ? currentItem.istenenYukseklik : 300
-        height: yukseklik
+    // Pencerenin görünen alanı: alt çubuğun üstünde biter ve keser. Sayfa uzayınca Plasma pencereyi bir iki
+    // kare geç büyütür; o arada sayfanın altı burada gizli kalır, alt çubukla karışmaz.
+    // The visible area: ends at the footer and clips. When a page grows, Plasma resizes the window a frame
+    // or two later; meanwhile the page's bottom stays hidden here instead of mixing with the footer.
+    Item {
+        id: sahne
+        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: altCubuk.top }
         clip: true
-        initialItem: AnaSayfa {
-            arka: panel.arka
-            onAc: ad => panel.sayfaAc(ad)
-            onIstenenYukseklikChanged: anaYukseklik.value = istenenYukseklik
-            Component.onCompleted: anaYukseklik.value = istenenYukseklik
-        }
 
-        readonly property int sure: 280
-        pushEnter: Transition {
-            NumberAnimation { property: "x"; from: yigin.width * 0.35; to: 0; duration: yigin.sure; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: yigin.sure * 0.8; easing.type: Easing.OutCubic }
-        }
-        pushExit: Transition {
-            NumberAnimation { property: "x"; from: 0; to: -yigin.width * 0.2; duration: yigin.sure; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: yigin.sure * 0.6 }
-        }
-        popEnter: Transition {
-            NumberAnimation { property: "x"; from: -yigin.width * 0.2; to: 0; duration: yigin.sure; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: yigin.sure * 0.8; easing.type: Easing.OutCubic }
-        }
-        popExit: Transition {
-            NumberAnimation { property: "x"; from: 0; to: yigin.width * 0.35; duration: yigin.sure; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: yigin.sure * 0.6 }
+        QQC2.StackView {
+            id: yigin
+            // Sayfalar kendi boylarını taşır (height: istenenYukseklik), StackView onları uzatıp kısaltmaz:
+            // geçiş sırasında pencere boyu değişse de iki sayfanın içi yerinden oynamaz.
+            // Pages carry their own height, so StackView never stretches them: when the window size changes
+            // mid-transition, neither page re-lays out.
+            anchors.fill: parent
+            readonly property real yukseklik: Math.max(currentItem ? currentItem.istenenYukseklik : 300, panel.tutulanYukseklik)
+            initialItem: AnaSayfa {
+                height: istenenYukseklik
+                arka: panel.arka
+                onAc: ad => panel.sayfaAc(ad)
+                onIstenenYukseklikChanged: anaYukseklik.value = istenenYukseklik
+                Component.onCompleted: anaYukseklik.value = istenenYukseklik
+            }
+
+            // Eski sayfa hızla silinir, yeni sayfa ondan sonra belirir: ikisi üst üste görünmez.
+            // The old page fades out fast and the new one appears after it: they never show on top of each other.
+            readonly property int sure: 170
+            readonly property int silinme: 60
+            pushEnter: Transition {
+                NumberAnimation { property: "x"; from: yigin.width * 0.15; to: 0; duration: yigin.sure; easing.type: Easing.OutQuart }
+                SequentialAnimation {
+                    PropertyAction { property: "opacity"; value: 0 }
+                    PauseAnimation { duration: yigin.silinme - 10 }
+                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: yigin.sure - yigin.silinme; easing.type: Easing.OutCubic }
+                }
+            }
+            pushExit: Transition {
+                NumberAnimation { property: "x"; from: 0; to: -yigin.width * 0.08; duration: yigin.silinme; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: yigin.silinme; easing.type: Easing.InQuad }
+            }
+            popEnter: Transition {
+                NumberAnimation { property: "x"; from: -yigin.width * 0.08; to: 0; duration: yigin.sure; easing.type: Easing.OutQuart }
+                SequentialAnimation {
+                    PropertyAction { property: "opacity"; value: 0 }
+                    PauseAnimation { duration: yigin.silinme - 10 }
+                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: yigin.sure - yigin.silinme; easing.type: Easing.OutCubic }
+                }
+            }
+            popExit: Transition {
+                NumberAnimation { property: "x"; from: 0; to: yigin.width * 0.15; duration: yigin.silinme; easing.type: Easing.InQuad }
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: yigin.silinme; easing.type: Easing.InQuad }
+            }
         }
     }
 
-    Component { id: wifiSayfasi; WifiSayfasi { arka: panel.arka; onGeri: yigin.pop() } }
-    Component { id: btSayfasi; BtSayfasi { arka: panel.arka; onGeri: yigin.pop() } }
-    Component { id: sesSayfasi; SesSayfasi { arka: panel.arka; onGeri: yigin.pop() } }
+    Component { id: wifiSayfasi; WifiSayfasi { height: istenenYukseklik; arka: panel.arka; onGeri: panel.geriDon() } }
+    Component { id: btSayfasi; BtSayfasi { height: istenenYukseklik; arka: panel.arka; onGeri: panel.geriDon() } }
+    Component { id: sesSayfasi; SesSayfasi { height: istenenYukseklik; arka: panel.arka; onGeri: panel.geriDon() } }
 
     // Esc: alt sayfadan geri / Esc goes back from a sub-page
     Keys.onEscapePressed: event => {
-        if (yigin.depth > 1) { yigin.pop(); event.accepted = true; }
+        if (yigin.depth > 1) { panel.geriDon(); event.accepted = true; }
         else event.accepted = false;
     }
 

@@ -22,24 +22,24 @@ Item {
         id: govde
         x: 0.6 * s.b; y: 4.4 * s.b
         width: 13 * s.b; height: 7.2 * s.b
-        radius: 1.8 * s.b
+        radius: 1.0 * s.b
         color: "transparent"
         border.color: s.renk
-        border.width: 1.1 * s.b
+        border.width: 1.0 * s.b
         Rectangle {   // dolgu / fill
             x: 2 * s.b; y: 2 * s.b
             height: parent.height - 4 * s.b
             width: Math.max(0.8 * s.b, (parent.width - 4 * s.b) * Math.min(100, s.yuzde) / 100)
-            radius: 0.6 * s.b
+            radius: 0.25 * s.b
             color: s.dolguRengi
-            Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutQuart } }
         }
     }
     Rectangle {   // uç / nub
         x: govde.x + govde.width + 0.4 * s.b
         y: 6.6 * s.b
         width: 1.3 * s.b; height: 2.8 * s.b
-        radius: 0.6 * s.b
+        radius: 0.25 * s.b
         color: s.renk
     }
     Shape {   // şimşek / bolt
@@ -49,8 +49,8 @@ Item {
         ShapePath {
             fillColor: Kirigami.Theme.backgroundColor
             strokeColor: s.renk
-            strokeWidth: 0.9 * s.b
-            joinStyle: ShapePath.RoundJoin
+            strokeWidth: 0.8 * s.b
+            joinStyle: ShapePath.MiterJoin
             startX: 8.4 * s.b; startY: 2.2 * s.b
             PathLine { x: 4.4 * s.b; y: 8.6 * s.b }
             PathLine { x: 7.2 * s.b; y: 8.6 * s.b }

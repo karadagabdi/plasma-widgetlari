@@ -44,7 +44,7 @@ T.Button {
         }
         border.width: d.tur === "normal" ? 1 : 0
         border.color: Y.saydam(d.metin, 0.08)
-        Behavior on color { ColorAnimation { duration: 100 } }
+        Behavior on color { ColorAnimation { duration: 60 } }
         // Klavye odağı / keyboard focus ring
         Rectangle {
             anchors.fill: parent
@@ -69,7 +69,7 @@ T.Button {
             isMask: true
             color: d.yaziRengi
             scale: d.down ? 0.88 : 1
-            Behavior on scale { NumberAnimation { duration: 100 } }
+            Behavior on scale { NumberAnimation { duration: 60 } }
         }
         Text {
             id: etiket
@@ -88,7 +88,7 @@ T.Button {
         id: ipucu
         visible: opacity > 0
         opacity: ipucuMetni.text !== "" && d.hovered && ipucuSayac.doldu ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on opacity { NumberAnimation { duration: 80 } }
         z: 100
         anchors.bottom: parent.top
         anchors.bottomMargin: 6
